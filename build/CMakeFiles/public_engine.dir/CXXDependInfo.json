@@ -1,0 +1,74 @@
+{
+	"bmi-installation" : null,
+	"compiler-frontend-variant" : "GNU",
+	"compiler-id" : "GNU",
+	"compiler-simulate-id" : "",
+	"config" : "",
+	"cxx-modules" : {},
+	"database-info" : null,
+	"dir-cur-bld" : "/home/ai/Public Engine/build",
+	"dir-cur-src" : "/home/ai/Public Engine",
+	"dir-top-bld" : "/home/ai/Public Engine/build",
+	"dir-top-src" : "/home/ai/Public Engine",
+	"exports" : [],
+	"forward-modules-from-target-dirs" : [],
+	"include-dirs" : 
+	[
+		"/home/ai/Public Engine/src",
+		"/home/ai/Public Engine/src/core",
+		"/home/ai/Public Engine/includes",
+		"/home/ai/Public Engine/includes/imgui",
+		"/home/ai/Public Engine/includes/imgui/backends"
+	],
+	"language" : "CXX",
+	"linked-target-dirs" : [],
+	"module-dir" : "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir",
+	"sources" : 
+	{
+		"CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/includes/imgui/imgui.cpp"
+		},
+		"CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/includes/imgui/imgui_demo.cpp"
+		},
+		"CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/includes/imgui/imgui_draw.cpp"
+		},
+		"CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/includes/imgui/imgui_tables.cpp"
+		},
+		"CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/core/editor.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/core/editor.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/core/glfw.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/core/glfw.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/core/vulkan.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/main.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/main.cpp"
+		}
+	}
+}

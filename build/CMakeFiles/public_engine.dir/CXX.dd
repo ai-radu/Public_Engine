@@ -1,0 +1,19 @@
+ninja_dyndep_version = 1.0
+build CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/src/main.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/src/core/editor.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/src/core/glfw.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o: dyndep
+

@@ -1,0 +1,56 @@
+[
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_demo.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui/imgui_demo.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_draw.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui/imgui_draw.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_tables.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui/imgui_tables.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui/imgui.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/main.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/main.cpp.o -c \"/home/ai/Public Engine/src/main.cpp\"",
+  "file": "/home/ai/Public Engine/src/main.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/editor.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/editor.cpp.o -c \"/home/ai/Public Engine/src/core/editor.cpp\"",
+  "file": "/home/ai/Public Engine/src/core/editor.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/editor.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/glfw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/glfw.cpp.o -c \"/home/ai/Public Engine/src/core/glfw.cpp\"",
+  "file": "/home/ai/Public Engine/src/core/glfw.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/glfw.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o -c \"/home/ai/Public Engine/src/core/vulkan.cpp\"",
+  "file": "/home/ai/Public Engine/src/core/vulkan.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o"
+}
+]
