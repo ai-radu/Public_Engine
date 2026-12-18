@@ -36,9 +36,8 @@
 //-----------------------------------------------------------------------------
 // [SECTION] Header mess
 //-----------------------------------------------------------------------------
-#ifndef IMGUI_VERSION
 #include "imgui.h"
-#endif
+#include "core.hpp"
 #include "util.hpp"
 // Enable SSE intrinsics if available
 #if (defined __SSE__ || defined __x86_64__ || defined _M_X64 || (defined(_M_IX86_FP) && (_M_IX86_FP >= 1))) && !defined(IMGUI_DISABLE_SSE) && !defined(_M_ARM64) && !defined(_M_ARM64EC)
@@ -53,75 +52,58 @@
 #if defined(IMGUI_ENABLE_SSE4_2) && !defined(IMGUI_USE_LEGACY_CRC32_ADLER) && !defined(__EMSCRIPTEN__)
 #define IMGUI_ENABLE_SSE4_2_CRC
 #endif
-
-// Visual Studio warnings
-#ifdef _MSC_VER
-#pragma warning (push)
-#pragma warning (disable: 4251)     // class 'xxx' needs to have dll-interface to be used by clients of struct 'xxx' // when IMGUI_API is set to__declspec(dllexport)
-#pragma warning (disable: 26495)    // [Static Analyzer] Variable 'XXX' is uninitialized. Always initialize a member variable (type.6).
-#pragma warning (disable: 26812)    // [Static Analyzer] The enum type 'xxx' is unscoped. Prefer 'enum class' over 'enum' (Enum.3).
-#if defined(_MSC_VER) && _MSC_VER >= 1922 // MSVC 2019 16.2 or later
-#pragma warning (disable: 5054)     // operator '|': deprecated between enumerations of different types
-#endif
-#endif
-
 // Clang/GCC warnings with -Weverything
 #if defined(__clang__)
 #pragma clang diagnostic push
 #if __has_warning("-Wunknown-warning-option")
-#pragma clang diagnostic ignored "-Wunknown-warning-option"         // warning: unknown warning group 'xxx'
+#pragma clang diagnostic ignored "-Wunknown-warning-option" // warning: unknown warning group 'xxx'
 #endif
-#pragma clang diagnostic ignored "-Wunknown-pragmas"                // warning: unknown warning group 'xxx'
-#pragma clang diagnostic ignored "-Wfloat-equal"                    // warning: comparing floating point with == or != is unsafe // storing and comparing against same constants ok, for ImFloor()
-#pragma clang diagnostic ignored "-Wold-style-cast"                 // warning: use of old-style cast
-#pragma clang diagnostic ignored "-Wzero-as-null-pointer-constant"  // warning: zero as null pointer constant
-#pragma clang diagnostic ignored "-Wdouble-promotion"               // warning: implicit conversion from 'float' to 'double' when passing argument to function
-#pragma clang diagnostic ignored "-Wimplicit-int-float-conversion"  // warning: implicit conversion from 'xxx' to 'float' may lose precision
-#pragma clang diagnostic ignored "-Wmissing-noreturn"               // warning: function 'xxx' could be declared with attribute 'noreturn'
-#pragma clang diagnostic ignored "-Wdeprecated-enum-enum-conversion"// warning: bitwise operation between different enumeration types ('XXXFlags_' and 'XXXFlagsPrivate_') is deprecated
-#pragma clang diagnostic ignored "-Wreserved-identifier"            // warning: identifier '_Xxx' is reserved because it starts with '_' followed by a capital letter
-#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"            // warning: 'xxx' is an unsafe pointer used for buffer access
-#pragma clang diagnostic ignored "-Wnontrivial-memaccess"           // warning: first argument in call to 'memset' is a pointer to non-trivially copyable type
+#pragma clang diagnostic ignored "-Wunknown-pragmas" // warning: unknown warning group 'xxx'
+#pragma clang diagnostic ignored "-Wfloat-equal" // warning: comparing floating point with == or != is unsafe // storing and comparing against same constants ok, for ImFloor()
+#pragma clang diagnostic ignored "-Wold-style-cast" // warning: use of old-style cast
+#pragma clang diagnostic ignored "-Wzero-as-null-pointer-constant" // warning: zero as null pointer constant
+#pragma clang diagnostic ignored "-Wdouble-promotion" // warning: implicit conversion from 'float' to 'double' when passing argument to function
+#pragma clang diagnostic ignored "-Wimplicit-int-float-conversion" // warning: implicit conversion from 'xxx' to 'float' may lose precision
+#pragma clang diagnostic ignored "-Wmissing-noreturn" // warning: function 'xxx' could be declared with attribute 'noreturn'
+#pragma clang diagnostic ignored "-Wdeprecated-enum-enum-conversion" // warning: bitwise operation between different enumeration types ('XXXFlags_' and 'XXXFlagsPrivate_') is deprecated
+#pragma clang diagnostic ignored "-Wreserved-identifier" // warning: identifier '_Xxx' is reserved because it starts with '_' followed by a capital letter
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage" // warning: 'xxx' is an unsafe pointer used for buffer access
+#pragma clang diagnostic ignored "-Wnontrivial-memaccess" // warning: first argument in call to 'memset' is a pointer to non-trivially copyable type
 #elif defined(__GNUC__)
 #pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpragmas"                          // warning: unknown option after '#pragma GCC diagnostic' kind
-#pragma GCC diagnostic ignored "-Wfloat-equal"                      // warning: comparing floating-point with '==' or '!=' is unsafe
-#pragma GCC diagnostic ignored "-Wclass-memaccess"                  // [__GNUC__ >= 8] warning: 'memset/memcpy' clearing/writing an object of type 'xxxx' with no trivial copy-assignment; use assignment or value-initialization instead
+#pragma GCC diagnostic ignored "-Wpragmas" // warning: unknown option after '#pragma GCC diagnostic' kind
+#pragma GCC diagnostic ignored "-Wfloat-equal" // warning: comparing floating-point with '==' or '!=' is unsafe
+#pragma GCC diagnostic ignored "-Wclass-memaccess" // [__GNUC__ >= 8] warning: 'memset/memcpy' clearing/writing an object of type 'xxxx' with no trivial copy-assignment; use assignment or value-initialization instead
 #pragma GCC diagnostic ignored "-Wdeprecated-enum-enum-conversion"  // warning: bitwise operation between different enumeration types ('XXXFlags_' and 'XXXFlagsPrivate_') is deprecated
-#pragma GCC diagnostic ignored "-Wsign-conversion"                  // warning: conversion to 'xxxx' from 'xxxx' may change the sign of the result
+#pragma GCC diagnostic ignored "-Wsign-conversion" // warning: conversion to 'xxxx' from 'xxxx' may change the sign of the result
 #endif
 // Legacy defines
-#ifdef IMGUI_DISABLE_FORMAT_STRING_FUNCTIONS            // Renamed in 1.74
+#ifdef IMGUI_DISABLE_FORMAT_STRING_FUNCTIONS // Renamed in 1.74
 #error Use IMGUI_DISABLE_DEFAULT_FORMAT_FUNCTIONS
 #endif
-#ifdef IMGUI_DISABLE_MATH_FUNCTIONS                     // Renamed in 1.74
+#ifdef IMGUI_DISABLE_MATH_FUNCTIONS // Renamed in 1.74
 #error Use IMGUI_DISABLE_DEFAULT_MATH_FUNCTIONS
 #endif
-
 // Enable stb_truetype by default unless FreeType is enabled.
 // You can compile with both by defining both IMGUI_ENABLE_FREETYPE and IMGUI_ENABLE_STB_TRUETYPE together.
 #if !defined(IMGUI_ENABLE_FREETYPE) && !defined(IMGUI_ENABLE_STB_TRUETYPE) && !defined(IMGUI_DISABLE_STB_TRUETYPE)
 #define IMGUI_ENABLE_STB_TRUETYPE
 #endif
-
 //-----------------------------------------------------------------------------
 // [SECTION] Forward declarations
 //-----------------------------------------------------------------------------
-
 // Utilities
 // (other types which are not forwarded declared are: ImBitArray<>, ImSpan<>, ImSpanAllocator<>, ImStableVector<>, ImPool<>, ImChunkStream<>)
 struct ImBitVector;                 // Store 1-bit per value
 struct ImRect;                      // An axis-aligned rectangle (2 points)
 struct ImGuiTextIndex;              // Maintain a line index for a text buffer.
 struct ImGuiPackedDate;             // A date in YYYYMMDD format packed into 16-bits
-
 // ImDrawList/ImFontAtlas
 struct ImDrawDataBuilder;           // Helper to build a ImDrawData instance
 struct ImDrawListSharedData;        // Data shared between all ImDrawList instances
 struct ImFontAtlasBuilder;          // Internal storage for incrementally packing and building a ImFontAtlas
 struct ImFontAtlasPostProcessData;  // Data available to potential texture post-processing functions
 struct ImFontAtlasRectEntry;        // Packed rectangle lookup entry
-
 // ImGui
 struct ImGuiBoxSelectState;         // Box-selection state (currently used by multi-selection, could potentially be used by others)
 struct ImGuiColorMod;               // Stacked color modifier, backup of modified data so we can restore it
@@ -169,13 +151,11 @@ struct ImGuiWindowDockStyle;        // Storage for window-style data which needs
 struct ImGuiWindowTempData;         // Temporary storage for one window (that's the data which in theory we could ditch at the end of the frame, in practice we currently keep it for each window)
 struct ImGuiWindowSettings;         // Storage for a window .ini settings (we keep one of those even if the actual window wasn't instanced during this session)
 struct ImGuiWindowStackData;        // Storage for each window pushed into the stack
-
 // Enumerations
 // Use your programming IDE "Go to definition" facility on the names of the center columns to find the actual flags/enum lists.
-enum ImGuiLocKey : int;                 // -> enum ImGuiLocKey              // Enum: a localization entry for translation.
-typedef unsigned int ImGuiDataAuthority;// -> enum ImGuiDataAuthority_      // Enum: for storing the source authority (dock node vs window) of a field
-typedef int ImGuiLayoutType;            // -> enum ImGuiLayoutType_         // Enum: Horizontal or vertical
-
+enum ImGuiLocKey : c32;                 // -> enum ImGuiLocKey              // Enum: a localization entry for translation.
+typedef u32 ImGuiDataAuthority;         // -> enum ImGuiDataAuthority_      // Enum: for storing the source authority (dock node vs window) of a field
+typedef c32 ImGuiLayoutType;            // -> enum ImGuiLayoutType_         // Enum: Horizontal or vertical
 // Flags
 typedef int ImDrawTextFlags;            // -> enum ImDrawTextFlags_         // Flags: for ImTextCalcWordWrapPositionEx()
 typedef int ImGuiActivateFlags;         // -> enum ImGuiActivateFlags_      // Flags: for navigation/focus function (will be for ActivateItem() later)
@@ -195,63 +175,52 @@ typedef int ImGuiTooltipFlags;          // -> enum ImGuiTooltipFlags_       // F
 typedef int ImGuiTypingSelectFlags;     // -> enum ImGuiTypingSelectFlags_  // Flags: for GetTypingSelectRequest()
 typedef int ImGuiWindowBgClickFlags;    // -> enum ImGuiWindowBgClickFlags_ // Flags: for overriding behavior of clicking on window background/void.
 typedef int ImGuiWindowRefreshFlags;    // -> enum ImGuiWindowRefreshFlags_ // Flags: for SetNextWindowRefreshPolicy()
-
 // Table column indexing
 typedef s16 ImGuiTableColumnIdx;
 typedef u16 ImGuiTableDrawChannelIdx;
-
 //-----------------------------------------------------------------------------
 // [SECTION] Context pointer
-// See implementation of this variable in imgui.cpp for comments and details.
 //-----------------------------------------------------------------------------
-
 #ifndef GImGui
 extern IMGUI_API ImGuiContext* GImGui;  // Current implicit context pointer
 #endif
-
 //-----------------------------------------------------------------------------
 // [SECTION] Macros
 //-----------------------------------------------------------------------------
-
 // Internal Drag and Drop payload types. Strings starting with '_' are reserved for Dear ImGui.
-#define IMGUI_PAYLOAD_TYPE_WINDOW       "_IMWINDOW"     // Payload == ImGuiWindow*
-
+#define IMGUI_PAYLOAD_TYPE_WINDOW "_IMWINDOW" // Payload == ImGuiWindow*
 // Debug Printing Into TTY
 // (since IMGUI_VERSION_NUM >= 18729: IMGUI_DEBUG_LOG was reworked into IMGUI_DEBUG_PRINTF (and removed framecount from it). If you were using a #define IMGUI_DEBUG_LOG please rename)
 #ifndef IMGUI_DEBUG_PRINTF
 #ifndef IMGUI_DISABLE_DEFAULT_FORMAT_FUNCTIONS
-#define IMGUI_DEBUG_PRINTF(_FMT,...)    printf(_FMT, __VA_ARGS__)
+#define IMGUI_DEBUG_PRINTF(_FMT,...) printf(_FMT, __VA_ARGS__)
 #else
-#define IMGUI_DEBUG_PRINTF(_FMT,...)    ((void)0)
+#define IMGUI_DEBUG_PRINTF(_FMT,...) ((void)0)
 #endif
 #endif
-
-// Debug Logging for ShowDebugLogWindow(). This is designed for relatively rare events so please don't spam.
-#define IMGUI_DEBUG_LOG_ERROR(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventError)       IMGUI_DEBUG_LOG(__VA_ARGS__); else g.DebugLogSkippedErrors++; } while (0)
-#define IMGUI_DEBUG_LOG_ACTIVEID(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventActiveId)    IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_FOCUS(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventFocus)       IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_POPUP(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventPopup)       IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_NAV(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventNav)         IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_SELECTION(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventSelection)   IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_TABLE(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventTable)       IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_CLIPPER(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventClipper)     IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_IO(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventIO)          IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+// TODO Debug Logging for ShowDebugLogWindow(). This is designed for relatively rare events so please don't spam.
+#define IMGUI_DEBUG_LOG_ERROR(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventError) IMGUI_DEBUG_LOG(__VA_ARGS__); else g.DebugLogSkippedErrors++; } while (0)
+#define IMGUI_DEBUG_LOG_ACTIVEID(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventActiveId) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_FOCUS(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventFocus) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_POPUP(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventPopup) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_NAV(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventNav) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_SELECTION(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventSelection) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_TABLE(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventTable) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_CLIPPER(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventClipper) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_IO(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventIO) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
 #define IMGUI_DEBUG_LOG_FONT(...) do { ImGuiContext* g2 = GImGui; if (g2 && g2->DebugLogFlags & ImGuiDebugLogFlags_EventFont) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0) // Called from ImFontAtlas function which may operate without a context.
 #define IMGUI_DEBUG_LOG_INPUTROUTING(...) do{if (g.DebugLogFlags & ImGuiDebugLogFlags_EventInputRouting)IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_DOCKING(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventDocking)     IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-#define IMGUI_DEBUG_LOG_VIEWPORT(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventViewport)    IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
-
+#define IMGUI_DEBUG_LOG_DOCKING(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventDocking) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
+#define IMGUI_DEBUG_LOG_VIEWPORT(...) do { if (g.DebugLogFlags & ImGuiDebugLogFlags_EventViewport) IMGUI_DEBUG_LOG(__VA_ARGS__); } while (0)
 // Debug options (also see ones on top of imgui.cpp)
 //#define IMGUI_DEBUG_BOXSELECT
-
 // Static Asserts
-#define IM_STATIC_ASSERT(_COND)         static_assert(_COND, "")
-
+#define IM_STATIC_ASSERT(_COND) static_assert(_COND, "")
 // "Paranoid" Debug Asserts are meant to only be enabled during specific debugging/work, otherwise would slow down the code too much.
 // We currently don't have many of those so the effect is currently negligible, but onward intent to add more aggressive ones in the code.
 //#define IMGUI_DEBUG_PARANOID
 #ifdef IMGUI_DEBUG_PARANOID
-#define IM_ASSERT_PARANOID(_EXPR)       assert(_EXPR)
+#define IM_ASSERT_PARANOID(_EXPR) assert(_EXPR)
 #else
 #define IM_ASSERT_PARANOID(_EXPR)
 #endif
@@ -349,27 +318,22 @@ extern IMGUI_API ImGuiContext* GImGui;  // Current implicit context pointer
 // - Helper: ImGuiTextFilterItem
 // - Helper: ImGuiStorage
 //-----------------------------------------------------------------------------
-
-// Helpers: Hashing
-IMGUI_API ImGuiID       ImHashData(const void* data, size_t data_size, ImGuiID seed = 0);
-IMGUI_API ImGuiID       ImHashStr(const char* data, size_t data_size = 0, ImGuiID seed = 0);
-IMGUI_API const char*   ImHashSkipUncontributingPrefix(const char* label);
-
+// TODO Helpers: Hashing
+IMGUI_API ImGuiID ImHashData(const void* data, size_t data_size, ImGuiID seed = 0);
+IMGUI_API ImGuiID ImHashStr(const char* data, size_t data_size = 0, ImGuiID seed = 0);
+IMGUI_API const char* ImHashSkipUncontributingPrefix(const char* label);
 // Helpers: Sorting
 #ifndef ImQsort
-inline void             ImQsort(void* base, size_t count, size_t size_of_element, int(IMGUI_CDECL *compare_func)(void const*, void const*)) { if (count > 1) qsort(base, count, size_of_element, compare_func); }
+inline void ImQsort(void* base, size_t count, size_t size_of_element, int(IMGUI_CDECL *compare_func)(void const*, void const*)) { if (count > 1) qsort(base, count, size_of_element, compare_func); }
 #endif
-
 // Helpers: Color Blending
-IMGUI_API u32         ImAlphaBlendColors(u32 col_a, u32 col_b);
-
-// Helpers: Bit manipulation
-inline bool             ImIsPowerOfTwo(int v)               { return v != 0 && (v & (v - 1)) == 0; }
-inline bool             ImIsPowerOfTwoOrZero(int v)         { return (v & (v - 1)) == 0; }
-inline bool             ImIsPowerOfTwo(u64 v)             { return v != 0 && (v & (v - 1)) == 0; }
-inline int              ImUpperPowerOfTwo(int v)            { v--; v |= v >> 1; v |= v >> 2; v |= v >> 4; v |= v >> 8; v |= v >> 16; v++; return v; }
-inline unsigned int     ImCountSetBits(unsigned int v)      { unsigned int count = 0; while (v > 0) { v = v & (v - 1); count++; } return count; }
-
+IMGUI_API u32 ImAlphaBlendColors(u32 col_a, u32 col_b);
+// TODO Helpers: Bit manipulation
+inline c1 ImIsPowerOfTwo(int v) { return v != 0 && (v & (v - 1)) == 0; }
+inline c1 ImIsPowerOfTwoOrZero(int v) { return (v & (v - 1)) == 0; }
+inline c1 ImIsPowerOfTwo(u64 v) { return v != 0 && (v & (v - 1)) == 0; }
+inline c32 ImUpperPowerOfTwo(int v) { v--; v |= v >> 1; v |= v >> 2; v |= v >> 4; v |= v >> 8; v |= v >> 16; v++; return v; }
+inline u32 ImCountSetBits(unsigned int v) { unsigned int count = 0; while (v > 0) { v = v & (v - 1); count++; } return count; }
 // Helpers: String
 #define ImStrlen strlen
 #define ImMemchr memchr
@@ -401,7 +365,6 @@ IMGUI_API const char*   ImParseFormatTrimDecorations(const char* format, char* b
 IMGUI_API void          ImParseFormatSanitizeForPrinting(const char* fmt_in, char* fmt_out, size_t fmt_out_size);
 IMGUI_API const char*   ImParseFormatSanitizeForScanning(const char* fmt_in, char* fmt_out, size_t fmt_out_size);
 IMGUI_API int           ImParseFormatPrecision(const char* format, int default_value);
-
 // Helpers: UTF-8 <> wchar conversions
 IMGUI_API int           ImTextCharToUtf8(char out_buf[5], unsigned int c);                                                      // return output UTF-8 bytes count
 IMGUI_API int           ImTextStrToUtf8(char* out_buf, int out_buf_size, const ImWchar* in_text, const ImWchar* in_text_end);   // return output UTF-8 bytes count
@@ -413,51 +376,46 @@ IMGUI_API int           ImTextCountUtf8BytesFromStr(const ImWchar* in_text, cons
 IMGUI_API const char*   ImTextFindPreviousUtf8Codepoint(const char* in_text_start, const char* in_p);                           // return previous UTF-8 code-point.
 IMGUI_API const char*   ImTextFindValidUtf8CodepointEnd(const char* in_text_start, const char* in_text_end, const char* in_p);  // return previous UTF-8 code-point if 'in_p' is not the end of a valid one.
 IMGUI_API int           ImTextCountLines(const char* in_text, const char* in_text_end);                                         // return number of lines taken by text. trailing carriage return doesn't count as an extra line.
-
 // Helpers: High-level text functions (DO NOT USE!!! THIS IS A MINIMAL SUBSET OF LARGER UPCOMING CHANGES)
-enum ImDrawTextFlags_
-{
+enum ImDrawTextFlags_ {
     ImDrawTextFlags_None                = 0,
     ImDrawTextFlags_CpuFineClip         = 1 << 0,    // Must be == 1/true for legacy with 'bool cpu_fine_clip' arg to RenderText()
     ImDrawTextFlags_WrapKeepBlanks      = 1 << 1,
     ImDrawTextFlags_StopOnNewLine       = 1 << 2,
 };
-IMGUI_API v2        ImFontCalcTextSizeEx(ImFont* font, float size, float max_width, float wrap_width, const char* text_begin, const char* text_end_display, const char* text_end, const char** out_remaining, v2* out_offset, ImDrawTextFlags flags);
+IMGUI_API v2            ImFontCalcTextSizeEx(ImFont* font, float size, float max_width, float wrap_width, const char* text_begin, const char* text_end_display, const char* text_end, const char** out_remaining, v2* out_offset, ImDrawTextFlags flags);
 IMGUI_API const char*   ImFontCalcWordWrapPositionEx(ImFont* font, float size, const char* text, const char* text_end, float wrap_width, ImDrawTextFlags flags = 0);
 IMGUI_API const char*   ImTextCalcWordWrapNextLineStart(const char* text, const char* text_end, ImDrawTextFlags flags = 0); // trim trailing space and find beginning of next line
-
 // Character classification for word-wrapping logic
-enum ImWcharClass
-{
+enum ImWcharClass {
     ImWcharClass_Blank, ImWcharClass_Punct, ImWcharClass_Other
 };
-IMGUI_API void          ImTextInitClassifiers();
-IMGUI_API void          ImTextClassifierClear(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class);
-IMGUI_API void          ImTextClassifierSetCharClass(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class, unsigned int c);
-IMGUI_API void          ImTextClassifierSetCharClassFromStr(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class, const char* s);
-
+IMGUI_API void ImTextInitClassifiers();
+IMGUI_API void ImTextClassifierClear(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class);
+IMGUI_API void ImTextClassifierSetCharClass(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class, unsigned int c);
+IMGUI_API void ImTextClassifierSetCharClassFromStr(u32* bits, unsigned int codepoint_min, unsigned int codepoint_end, ImWcharClass char_class, const char* s);
 // Helpers: File System
 #ifdef IMGUI_DISABLE_FILE_FUNCTIONS
 #define IMGUI_DISABLE_DEFAULT_FILE_FUNCTIONS
 typedef void* ImFileHandle;
 inline ImFileHandle         ImFileOpen(const char*, const char*)                    { return NULL; }
 inline bool                 ImFileClose(ImFileHandle)                               { return false; }
-inline u64                ImFileGetSize(ImFileHandle)                             { return (u64)-1; }
-inline u64                ImFileRead(void*, u64, u64, ImFileHandle)           { return 0; }
-inline u64                ImFileWrite(const void*, u64, u64, ImFileHandle)    { return 0; }
+inline u64                  ImFileGetSize(ImFileHandle)                             { return (u64)-1; }
+inline u64                  ImFileRead(void*, u64, u64, ImFileHandle)           { return 0; }
+inline u64                  ImFileWrite(const void*, u64, u64, ImFileHandle)    { return 0; }
 #endif
+// TODO
 #ifndef IMGUI_DISABLE_DEFAULT_FILE_FUNCTIONS
 typedef FILE* ImFileHandle;
-IMGUI_API ImFileHandle      ImFileOpen(const char* filename, const char* mode);
-IMGUI_API bool              ImFileClose(ImFileHandle file);
-IMGUI_API u64             ImFileGetSize(ImFileHandle file);
-IMGUI_API u64             ImFileRead(void* data, u64 size, u64 count, ImFileHandle file);
-IMGUI_API u64             ImFileWrite(const void* data, u64 size, u64 count, ImFileHandle file);
+IMGUI_API ImFileHandle ImFileOpen(const char* filename, const char* mode);
+IMGUI_API c1 ImFileClose(ImFileHandle file);
+IMGUI_API u64 ImFileGetSize(ImFileHandle file);
+IMGUI_API u64 ImFileRead(void* data, u64 size, u64 count, ImFileHandle file);
+IMGUI_API u64 ImFileWrite(const void* data, u64 size, u64 count, ImFileHandle file);
 #else
 #define IMGUI_DISABLE_TTY_FUNCTIONS // Can't use stdout, fflush if we are not using default file functions
 #endif
 IMGUI_API void*             ImFileLoadToMemory(const char* filename, const char* mode, size_t* out_file_size = NULL, int padding_bytes = 0);
-
 // Helpers: Maths // TODO
 // - Wrapper for standard libs functions. (Note that imgui_demo.cpp does _not_ use them to keep the code easy to copy)
 #ifndef IMGUI_DISABLE_DEFAULT_MATH_FUNCTIONS
@@ -490,36 +448,46 @@ inline f32 ImRsqrtPrecise(f32 x) { return 1.f / sqrtf(x); }
 inline f64 ImRsqrt(f64 x) { return 1. / sqrt(x); }
 #endif
 inline c1 ImIsFinite(f32 x) { return x >= -f32_MAX && x <= f32_MAX; } // false for NaN and infinities.
+
 inline c32 ImMin(c32 lhs, c32 rhs) { return lhs < rhs ? lhs : rhs; }
-inline c32 ImMax(c32 lhs, c32 rhs) { return lhs >= rhs ? lhs : rhs; }
-inline c32 ImClamp(c32 v, c32 mn, c32 mx) { return (v < mn) ? mn : (v > mx) ? mx : v; }
 inline f32 ImMin(f32 lhs, f32 rhs) { return lhs < rhs ? lhs : rhs; }
-inline f32 ImMax(f32 lhs, f32 rhs) { return lhs >= rhs ? lhs : rhs; }
-inline f32 ImClamp(f32 v, f32 mn, f32 mx) { return (v < mn) ? mn : (v > mx) ? mx : v; }
 template<typename T> T ImMin(T lhs, T rhs) { return lhs < rhs ? lhs : rhs; }
+inline v2 ImMin(cv2 &lhs, cv2 &rhs) { return v2(lhs.x < rhs.x ? lhs.x : rhs.x, lhs.y < rhs.y ? lhs.y : rhs.y); }
+
+inline c32 ImMax(c32 lhs, c32 rhs) { return lhs >= rhs ? lhs : rhs; }
+inline f32 ImMax(f32 lhs, f32 rhs) { return lhs >= rhs ? lhs : rhs; }
 template<typename T> T ImMax(T lhs, T rhs) { return lhs >= rhs ? lhs : rhs; }
+inline v2 ImMax(cv2 &lhs, cv2 &rhs) { return v2(lhs.x >= rhs.x ? lhs.x : rhs.x, lhs.y >= rhs.y ? lhs.y : rhs.y); }
+
+inline c32 ImClamp(c32 v, c32 mn, c32 mx) { return (v < mn) ? mn : (v > mx) ? mx : v; }
+inline f32 ImClamp(f32 v, f32 mn, f32 mx) { return (v < mn) ? mn : (v > mx) ? mx : v; }
 template<typename T> T ImClamp(T v, T mn, T mx) { return (v < mn) ? mn : (v > mx) ? mx : v; }
+inline v2 ImClamp(cv2 &v, cv2 &mn, cv2&mx) { return v2((v.x < mn.x) ? mn.x : (v.x > mx.x) ? mx.x : v.x, (v.y < mn.y) ? mn.y : (v.y > mx.y) ? mx.y : v.y); }
+
 template<typename T> T ImLerp(f64 a, f64 b, f32 t) { return (T)(a + (b - a) * (f64)t); }
 template<typename T> T ImLerp(T a, T b, f32 t) { return (T)((f32)a + (f32)(b - a) * t); }
-template<typename T> void ImSwap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
-template<typename T> T ImAddClampOverflow(T a, T b, T mn, T mx) { if (b < 0 && (a < mn - b)) return mn; if (b > 0 && (a > mx - b)) return mx; return a + b; }
-template<typename T> T ImSubClampOverflow(T a, T b, T mn, T mx) { if (b > 0 && (a < mn + b)) return mn; if (b < 0 && (a > mx + b)) return mx; return a - b; }
-inline f32 ImMod(f32 a, f32 b) { return ImFmod(a, b); }
-inline f64 ImMod(f64 a, f64 b) { return (f64)ImFmod((f32)a, (f32)b); }
-template<typename T> T ImMod(T a, T b) { return a % b; }
-inline v2 ImMin(cv2 &lhs, cv2 &rhs) { return v2(lhs.x < rhs.x ? lhs.x : rhs.x, lhs.y < rhs.y ? lhs.y : rhs.y); }
-inline v2 ImMax(cv2 &lhs, cv2 &rhs) { return v2(lhs.x >= rhs.x ? lhs.x : rhs.x, lhs.y >= rhs.y ? lhs.y : rhs.y); }
-inline v2 ImClamp(cv2 &v, cv2 &mn, cv2&mx) { return v2((v.x < mn.x) ? mn.x : (v.x > mx.x) ? mx.x : v.x, (v.y < mn.y) ? mn.y : (v.y > mx.y) ? mx.y : v.y); }
 inline v2 ImLerp(cv2 &a, cv2 &b, f32 t) { return v2(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); }
 inline v2 ImLerp(cv2 &a, cv2 &b, cv2 &t) { return v2(a.x + (b.x - a.x) * t.x, a.y + (b.y - a.y) * t.y); }
 inline v4 ImLerp(cv4 &a, cv4 &b, f32 t) { return v4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t); }
+
+inline f32 ImMod(f32 a, f32 b) { return ImFmod(a, b); }
+inline f64 ImMod(f64 a, f64 b) { return (f64)ImFmod((f32)a, (f32)b); }
+template<typename T> T ImMod(T a, T b) { return a % b; }
+inline c32 ImModPositive(c32 a, c32 b) { return (a + b) % b; }
+
+inline f32 ImTrunc(f32 f) { return (f32)(c32)(f); } // == IM_TRUNC()
+inline v2 ImTrunc(cv2 &v) { return v2((f32)(c32)(v.x), (f32)(c32)(v.y)); }
+inline f32 ImTrunc64(f32 f) { return (f32)(s64)(f); }
+inline c1 ImIsTruncated(f32 x) { return (f32)(c32)x == x; }
+
+template<typename T> T ImAddClampOverflow(T a, T b, T mn, T mx) { if (b < 0 && (a < mn - b)) return mn; if (b > 0 && (a > mx - b)) return mx; return a + b; }
+template<typename T> T ImSubClampOverflow(T a, T b, T mn, T mx) { if (b > 0 && (a < mn + b)) return mn; if (b < 0 && (a > mx + b)) return mx; return a - b; }
+
+template<typename T> void ImSwap(T &a, T &b) { T tmp = a; a = b; b = tmp; }
 inline f32 ImSaturate(f32 f) { return (f < 0.f) ? 0.f : (f > 1.f) ? 1.f : f; }
 inline f32 ImLengthSqr(cv2 &lhs) { return (lhs.x * lhs.x) + (lhs.y * lhs.y); }
 inline f32 ImLengthSqr(cv4 &lhs) { return (lhs.x * lhs.x) + (lhs.y * lhs.y) + (lhs.z * lhs.z) + (lhs.w * lhs.w); }
 inline f32 ImInvLength(cv2 &lhs, f32 fail_value) { f32 d = (lhs.x * lhs.x) + (lhs.y * lhs.y); if (d > 0.f) return ImRsqrt(d); return fail_value; }
-inline f32 ImTrunc(f32 f) { return (f32)(c32)(f); } // == IM_TRUNC()
-inline v2 ImTrunc(cv2 &v) { return v2((f32)(c32)(v.x), (f32)(c32)(v.y)); }
-inline f32 ImTrunc64(f32 f) { return (f32)(s64)(f); }
 inline f32 ImFloor(f32 f) { return (f32)((f >= 0 || (f32)(c32)f == f) ? (c32)f : (c32)f - 1); }
 inline v2 ImFloor(cv2 &v) { return v2(ImFloor(v.x), ImFloor(v.y)); }
 inline f32 ImRoundPositive(f32 f) { return (f32)(c32)(f + .5f); } // == IM_ROUND(). Positive values only.
@@ -528,7 +496,6 @@ inline f32 ImRoundSigned(f32 f) { return (f32)(c32)(f >= 0.f ? f + .5f : f - .5f
 inline v2 ImRoundSigned(cv2 &v) { return v2((f32)(c32)(v.x >= 0.f ? v.x + .5f : v.x - .5f), (f32)(c32)(v.y >= 0.f ? v.y + .5f : v.y - .5f)); }
 inline f32 ImRoundSigned64(f32 f) { return (f32)(s64)(f >= 0.f ? f + .5f : f - .5f); }
 inline f32 ImCeilFast(f32 f) { c32 i = (c32)f; return (f32)(i + (f > (f32)i)); } // Consider using the bit-hack version (search for "0x1p120f").
-inline c32 ImModPositive(c32 a, c32 b) { return (a + b) % b; }
 inline f32 ImDot(cv2 &a, cv2 &b) { return a.x * b.x + a.y * b.y; }
 inline v2 ImRotate(cv2 &v, f32 cos_a, f32 sin_a) { return v2(v.x * cos_a - v.y * sin_a, v.x * sin_a + v.y * cos_a); }
 inline f32 ImLinearSweep(f32 current, f32 target, f32 speed) { if (current < target) return ImMin(current + speed, target); if (current > target) return ImMax(current - speed, target); return current; }
@@ -536,17 +503,14 @@ inline f32 ImLinearRemapClamp(f32 s0, f32 s1, f32 d0, f32 d1, f32 x) { return Im
 inline v2 ImMul(cv2 &lhs, cv2 &rhs) { return v2(lhs.x * rhs.x, lhs.y * rhs.y); }
 inline c1 ImIsFloatAboveGuaranteedIntegerPrecision(f32 f) { return f <= -16777216 || f >= 16777216; }
 inline f32 ImExponentialMovingAverage(f32 avg, f32 sample, c32 n){ avg -= avg / (f32)n; avg += sample / (f32)n; return avg; }
-inline c1 ImIsTruncated(f32 x) { return (f32)(c32)x == x; }
 #ifdef IMGUI_ENABLE_SSE
-// Returns true if all parameters are whole numbers.
-inline bool   ImIsTruncated4(float x, float y, float z, float w) {
+inline c1 ImIsTruncated4(f32 x, f32 y, f32 z, f32 w) { // Returns true if all parameters are whole numbers.
     __m128 v = _mm_set_ps(x, y, z, w);
     __m128i i = _mm_cvttps_epi32(v);
     return _mm_movemask_ps(_mm_cmpeq_ps(v, _mm_cvtepi32_ps(i))) == 0xF;
 }
 #else
-inline bool   ImIsTruncated4(float x, float y, float z, float w)
-{
+inline bool ImIsTruncated4(float x, float y, float z, float w) {
     return (float)(int)x == x && (float)(int)y == y && (float)(int)z == z && (float)(int)w == w;
 }
 #endif
@@ -569,75 +533,65 @@ struct ImVec1
     IM_NODEBUGSTEP constexpr inline ImVec1()         : x(0.0f) { }
     IM_NODEBUGSTEP constexpr inline ImVec1(float _x) : x(_x) { }
 };
-// Helper: ImRect (2D axis aligned bounding-box)
-// NB: we can't rely on v2 math operators being available here!
-struct IMGUI_API ImRect {
-    v2      Min;    // Upper-left
-    v2      Max;    // Lower-right
-
-    IM_NODEBUGSTEP constexpr inline ImRect()                                        : Min(0.0f, 0.0f), Max(0.0f, 0.0f)  {}
-    IM_NODEBUGSTEP constexpr inline ImRect(cv2& min, cv2& max)    : Min(min), Max(max)                {}
-    IM_NODEBUGSTEP constexpr inline ImRect(cv4& v)                         : Min(v.x, v.y), Max(v.z, v.w)      {}
-    IM_NODEBUGSTEP constexpr inline ImRect(float x1, float y1, float x2, float y2)  : Min(x1, y1), Max(x2, y2)          {}
-
-    v2      GetCenter() const                   { return v2((Min.x + Max.x) * 0.5f, (Min.y + Max.y) * 0.5f); }
-    v2      GetSize() const                     { return v2(Max.x - Min.x, Max.y - Min.y); }
-    float       GetWidth() const                    { return Max.x - Min.x; }
-    float       GetHeight() const                   { return Max.y - Min.y; }
-    float       GetArea() const                     { return (Max.x - Min.x) * (Max.y - Min.y); }
-    v2      GetTL() const                       { return Min; }                   // Top-left
-    v2      GetTR() const                       { return v2(Max.x, Min.y); }  // Top-right
-    v2      GetBL() const                       { return v2(Min.x, Max.y); }  // Bottom-left
-    v2      GetBR() const                       { return Max; }                   // Bottom-right
-    bool        Contains(cv2& p) const     { return p.x     >= Min.x && p.y     >= Min.y && p.x     <  Max.x && p.y     <  Max.y; }
-    bool        Contains(const ImRect& r) const     { return r.Min.x >= Min.x && r.Min.y >= Min.y && r.Max.x <= Max.x && r.Max.y <= Max.y; }
-    bool        ContainsWithPad(cv2& p, cv2& pad) const { return p.x >= Min.x - pad.x && p.y >= Min.y - pad.y && p.x < Max.x + pad.x && p.y < Max.y + pad.y; }
-    bool        Overlaps(const ImRect& r) const     { return r.Min.y <  Max.y && r.Max.y >  Min.y && r.Min.x <  Max.x && r.Max.x >  Min.x; }
-    void        Add(cv2& p)                { if (Min.x > p.x)     Min.x = p.x;     if (Min.y > p.y)     Min.y = p.y;     if (Max.x < p.x)     Max.x = p.x;     if (Max.y < p.y)     Max.y = p.y; }
-    void        Add(const ImRect& r)                { if (Min.x > r.Min.x) Min.x = r.Min.x; if (Min.y > r.Min.y) Min.y = r.Min.y; if (Max.x < r.Max.x) Max.x = r.Max.x; if (Max.y < r.Max.y) Max.y = r.Max.y; }
-    void        AddX(float x)                       { if (Min.x > x)       Min.x = x;       if (Max.x < x)       Max.x = x; }
-    void        AddY(float y)                       { if (Min.y > y)       Min.y = y;       if (Max.y < y)       Max.y = y; }
-    void        Expand(const float amount)          { Min.x -= amount;   Min.y -= amount;   Max.x += amount;   Max.y += amount; }
-    void        Expand(cv2& amount)        { Min.x -= amount.x; Min.y -= amount.y; Max.x += amount.x; Max.y += amount.y; }
-    void        Translate(cv2& d)          { Min.x += d.x; Min.y += d.y; Max.x += d.x; Max.y += d.y; }
-    void        TranslateX(float dx)                { Min.x += dx; Max.x += dx; }
-    void        TranslateY(float dy)                { Min.y += dy; Max.y += dy; }
-    void        ClipWith(const ImRect& r)           { Min = ImMax(Min, r.Min); Max = ImMin(Max, r.Max); }                   // Simple version, may lead to an inverted rectangle, which is fine for Contains/Overlaps test but not for display.
-    void        ClipWithFull(const ImRect& r)       { Min = ImClamp(Min, r.Min, r.Max); Max = ImClamp(Max, r.Min, r.Max); } // Full version, ensure both points are fully clipped.
-    void        ShrinkClamp(cv2& inset_min, cv2& inset_max) { Min.x = ImMin(Min.x + inset_min.x, Max.x); Min.y = ImMin(Min.y + inset_min.y, Max.y); Max.x = ImMax(Max.x - inset_max.x, Min.x); Max.y = ImMax(Max.y - inset_max.y, Min.y); }
-    bool        IsInverted() const                  { return Min.x > Max.x || Min.y > Max.y; }
-    v4      ToVec4() const                      { return v4(Min.x, Min.y, Max.x, Max.y); }
-    cv4& AsVec4() const                    { return *(cv4*)&Min.x; }
+// TODO Helper: ImRect (2D axis aligned bounding-box) // NB: we can't rely on v2 math operators being available here!
+struct ImRect {
+    v2 Min; // Upper-left
+    v2 Max; // Lower-right
+    IM_NODEBUGSTEP constexpr inline ImRect() : Min(0.f, 0.f), Max(0.f, 0.f)  {}
+    IM_NODEBUGSTEP constexpr inline ImRect(cv2& min, cv2& max) : Min(min), Max(max) {}
+    IM_NODEBUGSTEP constexpr inline ImRect(cv4& v) : Min(v.x, v.y), Max(v.z, v.w) {}
+    IM_NODEBUGSTEP constexpr inline ImRect(f32 x1, f32 y1, f32 x2, f32 y2) : Min(x1, y1), Max(x2, y2) {}
+    v2 GetCenter() const { return v2((Min.x + Max.x) * .5f, (Min.y + Max.y) * .5f); }
+    v2 GetSize() const { return v2(Max.x - Min.x, Max.y - Min.y); }
+    f32 GetWidth() const { return Max.x - Min.x; }
+    f32 GetHeight() const { return Max.y - Min.y; }
+    f32 GetArea() const { return (Max.x - Min.x) * (Max.y - Min.y); }
+    v2 GetTL() const { return Min; } // Top-left
+    v2 GetTR() const { return v2(Max.x, Min.y); } // Top-right
+    v2 GetBL() const { return v2(Min.x, Max.y); } // Bottom-left
+    v2 GetBR() const { return Max; } // Bottom-right
+    c1 Contains(cv2 &p) const { return p.x >= Min.x && p.y >= Min.y && p.x < Max.x && p.y <  Max.y; }
+    c1 Contains(const ImRect &r) const { return r.Min.x >= Min.x && r.Min.y >= Min.y && r.Max.x <= Max.x && r.Max.y <= Max.y; }
+    c1 ContainsWithPad(cv2 &p, cv2 &pad) const { return p.x >= Min.x - pad.x && p.y >= Min.y - pad.y && p.x < Max.x + pad.x && p.y < Max.y + pad.y; }
+    c1 Overlaps(const ImRect &r) const { return r.Min.y <  Max.y && r.Max.y >  Min.y && r.Min.x <  Max.x && r.Max.x >  Min.x; }
+    void Add(cv2 &p) { if (Min.x > p.x) Min.x = p.x; if (Min.y > p.y) Min.y = p.y; if (Max.x < p.x) Max.x = p.x; if (Max.y < p.y) Max.y = p.y; }
+    void Add(const ImRect &r) { if (Min.x > r.Min.x) Min.x = r.Min.x; if (Min.y > r.Min.y) Min.y = r.Min.y; if (Max.x < r.Max.x) Max.x = r.Max.x; if (Max.y < r.Max.y) Max.y = r.Max.y; }
+    void AddX(f32 x) { if (Min.x > x) Min.x = x; if (Max.x < x) Max.x = x; }
+    void AddY(f32 y) { if (Min.y > y) Min.y = y; if (Max.y < y) Max.y = y; }
+    void Expand(cf32 amount) { Min.x -= amount; Min.y -= amount; Max.x += amount; Max.y += amount; }
+    void Expand(cv2 &amount) { Min.x -= amount.x; Min.y -= amount.y; Max.x += amount.x; Max.y += amount.y; }
+    void Translate(cv2 &d) { Min.x += d.x; Min.y += d.y; Max.x += d.x; Max.y += d.y; }
+    void TranslateX(f32 dx) { Min.x += dx; Max.x += dx; }
+    void TranslateY(f32 dy) { Min.y += dy; Max.y += dy; }
+    void ClipWith(const ImRect &r) { Min = ImMax(Min, r.Min); Max = ImMin(Max, r.Max); } // Simple version, may lead to an inverted rectangle, which is fine for Contains/Overlaps test but not for display.
+    void ClipWithFull(const ImRect &r) { Min = ImClamp(Min, r.Min, r.Max); Max = ImClamp(Max, r.Min, r.Max); } // Full version, ensure both points are fully clipped.
+    void ShrinkClamp(cv2 &inset_min, cv2 &inset_max) { Min.x = ImMin(Min.x + inset_min.x, Max.x); Min.y = ImMin(Min.y + inset_min.y, Max.y); Max.x = ImMax(Max.x - inset_max.x, Min.x); Max.y = ImMax(Max.y - inset_max.y, Min.y); }
+    c1 IsInverted() const { return Min.x > Max.x || Min.y > Max.y; }
+    v4 ToVec4() const { return v4(Min.x, Min.y, Max.x, Max.y); }
+    cv4& AsVec4() const { return *(cv4*)&Min.x; }
 };
-
-// Helper: ImBitArray
-#define         IM_BITARRAY_TESTBIT(_ARRAY, _N)                 ((_ARRAY[(_N) >> 5] & ((u32)1 << ((_N) & 31))) != 0) // Macro version of ImBitArrayTestBit(): ensure args don't have side-effects, aren't costly!
-#define         IM_BITARRAY_CLEARBIT(_ARRAY, _N)                ((_ARRAY[(_N) >> 5] &= ~((u32)1 << ((_N) & 31))))    // Macro version of ImBitArrayClearBit(): ensure args don't have side-effects, aren't costly!
-inline size_t   ImBitArrayGetStorageSizeInBytes(int bitcount)   { return (size_t)((bitcount + 31) >> 5) << 2; }
-inline void     ImBitArrayClearAllBits(u32* arr, int bitcount){ memset(arr, 0, ImBitArrayGetStorageSizeInBytes(bitcount)); }
-inline bool     ImBitArrayTestBit(const u32* arr, int n)      { u32 mask = (u32)1 << (n & 31); return (arr[n >> 5] & mask) != 0; }
-inline void     ImBitArrayClearBit(u32* arr, int n)           { u32 mask = (u32)1 << (n & 31); arr[n >> 5] &= ~mask; }
-inline void     ImBitArraySetBit(u32* arr, int n)             { u32 mask = (u32)1 << (n & 31); arr[n >> 5] |= mask; }
-inline void     ImBitArraySetBitRange(u32* arr, int n, int n2) // Works on range [n..n2)
-{
+// TODO Helper: ImBitArray
+#define IM_BITARRAY_TESTBIT(_ARRAY, _N) ((_ARRAY[(_N) >> 5] & ((u32)1 << ((_N) & 31))) != 0) // Macro version of ImBitArrayTestBit(): ensure args don't have side-effects, aren't costly!
+#define IM_BITARRAY_CLEARBIT(_ARRAY, _N) ((_ARRAY[(_N) >> 5] &= ~((u32)1 << ((_N) & 31)))) // Macro version of ImBitArrayClearBit(): ensure args don't have side-effects, aren't costly!
+inline size_t ImBitArrayGetStorageSizeInBytes(c32 bitcount) { return (size_t)((bitcount + 31) >> 5) << 2; }
+inline void ImBitArrayClearAllBits(u32 *arr, c32 bitcount){ memset(arr, 0, ImBitArrayGetStorageSizeInBytes(bitcount)); }
+inline c1   ImBitArrayTestBit(cu32 *arr, c32 n) { u32 mask = (u32)1 << (n & 31); return (arr[n >> 5] & mask) != 0; }
+inline void ImBitArrayClearBit(u32 *arr, c32 n) { u32 mask = (u32)1 << (n & 31); arr[n >> 5] &= ~mask; }
+inline void ImBitArraySetBit(u32 *arr, c32 n) { u32 mask = (u32)1 << (n & 31); arr[n >> 5] |= mask; }
+inline void ImBitArraySetBitRange(u32 *arr, c32 n, c32 n2) { // Works on range [n..n2)
     n2--;
-    while (n <= n2)
-    {
-        int a_mod = (n & 31);
-        int b_mod = (n2 > (n | 31) ? 31 : (n2 & 31)) + 1;
+    while (n <= n2) {
+        c32 a_mod = (n & 31);
+        c32 b_mod = (n2 > (n | 31) ? 31 : (n2 & 31)) + 1;
         u32 mask = (u32)(((u64)1 << b_mod) - 1) & ~(u32)(((u64)1 << a_mod) - 1);
         arr[n >> 5] |= mask;
         n = (n + 32) & ~31;
     }
 }
-
-typedef u32* ImBitArrayPtr; // Name for use in structs
-
-// Helper: ImBitArray class (wrapper over ImBitArray functions)
-// Store 1-bit per value.
+typedef u32 *ImBitArrayPtr; // Name for use in structs
+// TODO Helper: ImBitArray class (wrapper over ImBitArray functions) Store 1-bit per value.
 template<int BITCOUNT, int OFFSET = 0>
-struct ImBitArray
-{
+struct ImBitArray {
     u32           Data[(BITCOUNT + 31) >> 5];
     ImBitArray()                                { ClearAllBits(); }
     void            ClearAllBits()              { memset(Data, 0, sizeof(Data)); }
@@ -648,11 +602,8 @@ struct ImBitArray
     void            SetBitRange(int n, int n2)  { n += OFFSET; n2 += OFFSET; assert(n >= 0 && n < BITCOUNT && n2 > n && n2 <= BITCOUNT); ImBitArraySetBitRange(Data, n, n2); } // Works on range [n..n2)
     bool            operator[](int n) const     { n += OFFSET; assert(n >= 0 && n < BITCOUNT); return IM_BITARRAY_TESTBIT(Data, n); }
 };
-
-// Helper: ImBitVector
-// Store 1-bit per value.
-struct IMGUI_API ImBitVector
-{
+// Helper: ImBitVector // Store 1-bit per value.
+struct IMGUI_API ImBitVector {
     ImVector<u32> Storage;
     void            Create(int sz)              { Storage.resize((sz + 31) >> 5); memset(Storage.Data, 0, (size_t)Storage.Size * sizeof(Storage.Data[0])); }
     void            Clear()                     { Storage.clear(); }
@@ -660,47 +611,39 @@ struct IMGUI_API ImBitVector
     void            SetBit(int n)               { assert(n < (Storage.Size << 5)); ImBitArraySetBit(Storage.Data, n); }
     void            ClearBit(int n)             { assert(n < (Storage.Size << 5)); ImBitArrayClearBit(Storage.Data, n); }
 };
-// Helper: ImSpan<>
-// Pointing to a span of data we don't own.
+// TODO Helper: ImSpan<> // Pointing to a span of data we don't own.
 template<typename T> struct ImSpan {
-    T*                  Data;
-    T*                  DataEnd;
-
+    T *Data;
+    T *DataEnd;
     // Constructors, destructor
     inline ImSpan()                                 { Data = DataEnd = NULL; }
     inline ImSpan(T* data, int size)                { Data = data; DataEnd = data + size; }
     inline ImSpan(T* data, T* data_end)             { Data = data; DataEnd = data_end; }
-
     inline void         set(T* data, int size)      { Data = data; DataEnd = data + size; }
     inline void         set(T* data, T* data_end)   { Data = data; DataEnd = data_end; }
     inline void         clear()                     { Data = DataEnd = NULL; }
     inline bool         empty() const               { return Data == DataEnd; }
     inline int          size() const                { return (int)(ptrdiff_t)(DataEnd - Data); }
     inline int          size_in_bytes() const       { return (int)(ptrdiff_t)(DataEnd - Data) * (int)sizeof(T); }
-
     IM_NODEBUGSTEP inline T&        operator[](int i)       { T* p = Data + i; assert(p >= Data && p < DataEnd); return *p; }
     IM_NODEBUGSTEP inline const T&  operator[](int i) const { const T* p = Data + i; assert(p >= Data && p < DataEnd); return *p; }
     IM_NODEBUGSTEP inline T*        begin()                 { return Data; }
     IM_NODEBUGSTEP inline const T*  begin() const           { return Data; }
     IM_NODEBUGSTEP inline T*        end()                   { return DataEnd; }
     IM_NODEBUGSTEP inline const T*  end() const             { return DataEnd; }
-
     // Utilities
     inline int  index_from_ptr(const T* it) const   { assert(it >= Data && it < DataEnd); const ptrdiff_t off = it - Data; return (int)off; }
 };
-
 // Helper: ImSpanAllocator<>
 // Facilitate storing multiple chunks into a single large block (the "arena")
 // - Usage: call Reserve() N times, allocate GetArenaSizeInBytes() worth, pass it to SetArenaBasePtr(), call GetSpan() N times to retrieve the aligned ranges.
 template<int CHUNKS>
-struct ImSpanAllocator
-{
-    char*   BasePtr;
-    int     CurrOff;
-    int     CurrIdx;
-    int     Offsets[CHUNKS];
-    int     Sizes[CHUNKS];
-
+struct ImSpanAllocator {
+    char *BasePtr;
+    int   CurrOff;
+    int   CurrIdx;
+    int   Offsets[CHUNKS];
+    int   Sizes[CHUNKS];
     ImSpanAllocator()                               { memset((void*)this, 0, sizeof(*this)); }
     inline void  Reserve(int n, size_t sz, int a=4) { assert(n == CurrIdx && n < CHUNKS); CurrOff = IM_MEMALIGN(CurrOff, a); Offsets[n] = CurrOff; Sizes[n] = (int)sz; CurrIdx++; CurrOff += (int)sz; }
     inline int   GetArenaSizeInBytes()              { return CurrOff; }
@@ -710,52 +653,42 @@ struct ImSpanAllocator
     template<typename T>
     inline void  GetSpan(int n, ImSpan<T>* span)    { span->set((T*)GetSpanPtrBegin(n), (T*)GetSpanPtrEnd(n)); }
 };
-
 // Helper: ImStableVector<>
 // Allocating chunks of BLOCKSIZE items. Objects pointers are never invalidated when growing, only by clear().
 // Important: does not destruct anything!
 // Implemented only the minimum set of functions we need for it.
 template<typename T, int BLOCKSIZE>
-struct ImStableVector
-{
+struct ImStableVector {
     int                 Size = 0;
     int                 Capacity = 0;
     ImVector<T*>        Blocks;
-
     // Functions
     inline ~ImStableVector()                        { for (T* block : Blocks) IM_FREE(block); }
-
     inline void         clear()                     { Size = Capacity = 0; Blocks.clear_delete(); }
     inline void         resize(int new_size)        { if (new_size > Capacity) reserve(new_size); Size = new_size; }
-    inline void         reserve(int new_cap)
-    {
+    inline void         reserve(int new_cap) {
         new_cap = IM_MEMALIGN(new_cap, BLOCKSIZE);
         int old_count = Capacity / BLOCKSIZE;
         int new_count = new_cap / BLOCKSIZE;
-        if (new_count <= old_count)
-            return;
+        if (new_count <= old_count) return;
         Blocks.resize(new_count);
-        for (int n = old_count; n < new_count; n++)
-            Blocks[n] = (T*)IM_ALLOC(sizeof(T) * BLOCKSIZE);
+        for (int n = old_count; n < new_count; n++) Blocks[n] = (T*)IM_ALLOC(sizeof(T) * BLOCKSIZE);
         Capacity = new_cap;
     }
     inline T&           operator[](int i)           { assert(i >= 0 && i < Size); return Blocks[i / BLOCKSIZE][i % BLOCKSIZE]; }
     inline const T&     operator[](int i) const     { assert(i >= 0 && i < Size); return Blocks[i / BLOCKSIZE][i % BLOCKSIZE]; }
     inline T*           push_back(const T& v)       { int i = Size; assert(i >= 0); if (Size == Capacity) reserve(Capacity + BLOCKSIZE); void* ptr = &Blocks[i / BLOCKSIZE][i % BLOCKSIZE]; memcpy(ptr, &v, sizeof(v)); Size++; return (T*)ptr; }
 };
-
-// Helper: ImPool<>
+// TODO Helper: ImPool<>
 // Basic keyed storage for contiguous instances, slow/amortized insertion, O(1) indexable, O(Log N) queries by ID over a dense/hot buffer,
 // Honor constructor/destructor. Add/remove invalidate all pointers. Indexes have the same lifetime as the associated object.
 typedef int ImPoolIdx;
 template<typename T>
-struct ImPool
-{
+struct ImPool {
     ImVector<T>     Buf;        // Contiguous data
     ImGuiStorage    Map;        // ID->Index
     ImPoolIdx       FreeIdx;    // Next free idx to use
     ImPoolIdx       AliveCount; // Number of active/alive items (for display purpose)
-
     ImPool()    { FreeIdx = AliveCount = 0; }
     ~ImPool()   { Clear(); }
     T*          GetByKey(ImGuiID key)               { int idx = Map.GetInt(key, -1); return (idx != -1) ? &Buf[idx] : NULL; }
@@ -768,7 +701,6 @@ struct ImPool
     void        Remove(ImGuiID key, const T* p)     { Remove(key, GetIndex(p)); }
     void        Remove(ImGuiID key, ImPoolIdx idx)  { Buf[idx].~T(); *(int*)&Buf[idx] = FreeIdx; FreeIdx = idx; Map.SetInt(key, -1); AliveCount--; }
     void        Reserve(int capacity)               { Buf.reserve(capacity); Map.Data.reserve(capacity); }
-
     // To iterate a ImPool: for (int n = 0; n < pool.GetMapSize(); n++) if (T* t = pool.TryGetMapData(n)) { ... }
     // Can be avoided if you know .Remove() has never been called on the pool, or AliveCount == GetMapSize()
     int         GetAliveCount() const               { return AliveCount; }      // Number of active/alive items in the pool (for display purpose)
@@ -776,7 +708,6 @@ struct ImPool
     int         GetMapSize() const                  { return Map.Data.Size; }   // It is the map we need iterate to find valid items, since we don't have "alive" storage anywhere
     T*          TryGetMapData(ImPoolIdx n)          { int idx = Map.Data[n].val_i; if (idx == -1) return NULL; return GetByIndex(idx); }
 };
-
 // Helper: ImChunkStream<>
 // Build and iterate a contiguous stream of variable-sized structures.
 // This is used by Settings to store persistent data while reducing allocation count.
@@ -797,31 +728,25 @@ template<typename T> struct ImChunkStream {
     T*      ptr_from_offset(int off)    { assert(off >= 4 && off < Buf.Size); return (T*)(void*)(Buf.Data + off); }
     void    swap(ImChunkStream<T>& rhs) { rhs.Buf.swap(Buf); }
 };
-
 // Helper: ImGuiTextIndex
 // Maintain a line index for a text buffer. This is a strong candidate to be moved into the public API.
-struct ImGuiTextIndex
-{
+struct ImGuiTextIndex {
     ImVector<int>   Offsets;
     int             EndOffset = 0;                          // Because we don't own text buffer we need to maintain EndOffset (may bake in LineOffsets?)
-
     void            clear()                                 { Offsets.clear(); EndOffset = 0; }
     int             size()                                  { return Offsets.Size; }
     const char*     get_line_begin(const char* base, int n) { return base + (Offsets.Size != 0 ? Offsets[n] : 0); }
     const char*     get_line_end(const char* base, int n)   { return base + (n + 1 < Offsets.Size ? (Offsets[n + 1] - 1) : EndOffset); }
     void            append(const char* base, int old_size, int new_size);
 };
-
 // [Internal] Types
-struct ImGuiTextFilterItem
-{
+struct ImGuiTextFilterItem {
     const char*     Begin;              // Pointer within parent's buffer
     int             Len;                // Length of text (non-zero terminated)
     short           CountInclude;       // Number of consecutive items forming an end chain. >0 when beginning of an AND chain, =0 otherwise.
     unsigned short  MatchIncludesMask;  // Storage for multi-sources versions of PassFilter(). Unused by core library.
     ImGuiTextFilterItem(const char* b, const char* e) { assert(e > b); Begin = b; Len = (int)(e - b); CountInclude = 0; MatchIncludesMask = 0; }
 };
-
 // Helper: ImGuiPackedDate (sizeof() == 2)
 // Store a date in a way that is efficient to read/write in text form. If we stored e.g. number of days since Epoch we'd need costlier back and forth.
 // This is specifically designed to be able to prune old .ini data.
@@ -835,14 +760,11 @@ struct ImGuiPackedDate {
     int                 Unpack() const          { return (Year && Month && Day) ? ((Year + 2000) * 10000) + (Month * 100) + Day : 0; }      // Unpack
     void                SubtractMonths(int m)   { while (m > 0) { Year -= Month == 1; Month = (Month == 1) ? 12 : Month - 1; m--; } }       // FIXME-OPT: Stupid but enough for what we do with it.
 };
-
 // Helper: ImGuiStorage
 IMGUI_API ImGuiStoragePair* ImLowerBound(ImGuiStoragePair* in_begin, ImGuiStoragePair* in_end, ImGuiID key);
-
 //-----------------------------------------------------------------------------
 // [SECTION] ImDrawList support
 //-----------------------------------------------------------------------------
-
 // ImDrawList: Helper function to calculate a circle's segment count given its radius and a "maximum error" value.
 // Estimation of the number of circle segments based on error is derived using the method described in https://stackoverflow.com/a/2244088/15194693
 // Number of segments (N) is calculated using the equation:
@@ -857,17 +779,14 @@ IMGUI_API ImGuiStoragePair* ImLowerBound(ImGuiStoragePair* in_begin, ImGuiStorag
 #define IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_MIN                     4
 #define IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_MAX                     512
 #define IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_CALC(_RAD,_MAXERROR)    ImClamp(IM_ROUNDUP_TO_EVEN((int)ImCeil(PI / ImAcos(1 - ImMin((_MAXERROR), (_RAD)) / (_RAD)))), IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_MIN, IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_MAX)
-
 // Raw equation from IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_CALC rewritten for 'r' and 'error'.
 #define IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_CALC_R(_N,_MAXERROR)    ((_MAXERROR) / (1 - ImCos(PI / ImMax((float)(_N), PI))))
 #define IM_DRAWLIST_CIRCLE_AUTO_SEGMENT_CALC_ERROR(_N,_RAD)     ((1 - ImCos(PI / ImMax((float)(_N), PI))) / (_RAD))
-
 // ImDrawList: Lookup tables
 #ifndef IM_DRAWLIST_ARCFAST_TABLE_SIZE
 #define IM_DRAWLIST_ARCFAST_TABLE_SIZE              (48)    // Number of samples in adaptive arc drawing lookup table.
 #endif
 #define IM_DRAWLIST_ARCFAST_SAMPLE_MAX              IM_DRAWLIST_ARCFAST_TABLE_SIZE // Sample index _PathArcToFastEx() for 360 angle.
-
 #ifndef IM_DRAWLIST_TEX_LINES_WIDTH_MAX
 #define IM_DRAWLIST_TEX_LINES_WIDTH_MAX             (32)    // The maximum line width to bake anti-aliased textures for.
 #endif
@@ -884,16 +803,14 @@ IMGUI_API ImGuiStoragePair* ImLowerBound(ImGuiStoragePair* in_begin, ImGuiStorag
 #define IM_DRAWLIST_TEX_CORNERS_THICKNESS_MAX       (4)     // 0: fill, 1-3: strokes thickness
 #endif
 #define IM_DRAWLIST_TEX_LINES_DETAILED_WIDTH_COUNT  ((IM_DRAWLIST_TEX_LINES_DETAILED_WIDTH - 1) * IM_DRAWLIST_TEX_LINES_SAMPLE_COUNT + 1)
-
 // Data shared between all ImDrawList instances
 // Conceptually this could have been called e.g. ImDrawListSharedContext
 // Typically one ImGui context would create and maintain one of these.
 // You may want to create your own instance if you try to use ImDrawList completely without ImGui. In that case, watch out for future changes to this structure.
-struct IMGUI_API ImDrawListSharedData
-{
-    v2          TexUvWhitePixel;            // UV of white pixel in the atlas (== FontAtlas->TexUvWhitePixel)
-    cv4*   TexUvLines;                 // UV of anti-aliased lines in the atlas (== FontAtlas->Builder->TexUvLines)
-    cv4*   TexUvCorners;               // UV of rounded corner (== FontAtlas->Builder->TexUvCorners)
+struct IMGUI_API ImDrawListSharedData {
+    v2          TexUvWhitePixel;                // UV of white pixel in the atlas (== FontAtlas->TexUvWhitePixel)
+    cv4*   TexUvLines;                          // UV of anti-aliased lines in the atlas (== FontAtlas->Builder->TexUvLines)
+    cv4*   TexUvCorners;                        // UV of rounded corner (== FontAtlas->Builder->TexUvCorners)
     ImFontAtlas*    FontAtlas;                  // Current font atlas
     ImFont*         Font;                       // Current font (used for simplified AddText overload)
     float           FontSize;                   // Current font size (used for simplified AddText overload)
@@ -905,56 +822,41 @@ struct IMGUI_API ImDrawListSharedData
     ImVector<v2> TempBuffer;                // Temporary write buffer
     ImVector<ImDrawList*> DrawLists;            // All draw lists associated to this ImDrawListSharedData
     ImGuiContext*   Context;                    // [OPTIONAL] Link to Dear ImGui context. 99% of ImDrawList/ImFontAtlas can function without an ImGui context, but this facilitate handling one legacy edge case.
-
     // Lookup tables
     v2          ArcFastVtx[IM_DRAWLIST_ARCFAST_TABLE_SIZE]; // Sample points on the quarter of the circle.
     float           ArcFastRadiusCutoff;                        // Cutoff radius after which arc drawing will fallback to slower PathArcTo()
     u8            CircleSegmentCounts[64];    // Precomputed segment count for given radius before we calculate it dynamically (to avoid calculation overhead)
-
     ImDrawListSharedData();
     ~ImDrawListSharedData();
     void SetCircleTessellationMaxError(float max_error);
 };
-
-struct ImDrawDataBuilder
-{
+struct ImDrawDataBuilder {
     ImVector<ImDrawList*>*  Layers[2];      // Pointers to global layers for: regular, tooltip. LayersP[0] is owned by DrawData.
     ImVector<ImDrawList*>   LayerData1;
-
     ImDrawDataBuilder()                     { memset((void*)this, 0, sizeof(*this)); }
 };
-
-struct ImFontStackData
-{
+struct ImFontStackData {
     ImFont*     Font;
     float       FontSizeBeforeScaling;      // ~~ style.FontSizeBase
     float       FontSizeAfterScaling;       // ~~ g.FontSize
 };
-
 //-----------------------------------------------------------------------------
 // [SECTION] Style support
 //-----------------------------------------------------------------------------
-
-#define ImGuiCol_TextMixedValue     ImGuiCol_TextDisabled
-
-struct ImGuiStyleVarInfo
-{
-    u32           Count : 8;      // 1+
-    ImGuiDataType   DataType : 8;
-    u32           Offset : 16;    // Offset in parent structure
+#define ImGuiCol_TextMixedValue ImGuiCol_TextDisabled
+struct ImGuiStyleVarInfo {
+    u32 Count : 8; // 1+
+    ImGuiDataType DataType : 8;
+    u32 Offset : 16; // Offset in parent structure
     void* GetVarPtr(void* parent) const { return (void*)((unsigned char*)parent + Offset); }
 };
-
 // Stacked color modifier, backup of modified data so we can restore it
-struct ImGuiColorMod
-{
-    ImGuiCol        Col;
-    v4          BackupValue;
+struct ImGuiColorMod {
+    ImGuiCol Col;
+    v4 BackupValue;
 };
-
 // Stacked style modifier, backup of modified data so we can restore it. Data type inferred from the variable.
-struct ImGuiStyleMod
-{
+struct ImGuiStyleMod {
     ImGuiStyleVar   VarIdx;
     union           { int BackupInt[2]; float BackupFloat[2]; };
     ImGuiStyleMod(ImGuiStyleVar idx, int v)     { VarIdx = idx; BackupInt[0] = v; }
@@ -2165,27 +2067,26 @@ struct ImGuiDockContext
 
 // ImGuiViewport Private/Internals fields (cardinal sin: we are using inheritance!)
 // Every instance of ImGuiViewport is in fact a ImGuiViewportP.
-struct ImGuiViewportP : public ImGuiViewport
-{
-    ImGuiWindow*        Window;                 // Set when the viewport is owned by a window (and ImGuiViewportFlags_CanHostOtherWindows is NOT set)
-    int                 Idx;
-    int                 LastFrameActive;        // Last frame number this viewport was activated by a window
-    int                 LastFocusedStampCount;  // Last stamp number from when a window hosted by this viewport was focused (by comparing this value between two viewports we have an implicit viewport z-order we use as fallback)
-    ImGuiID             LastNameHash;
-    v2              LastPos;
-    v2              LastSize;
-    float               Alpha;                  // Window opacity (when dragging dockable windows/viewports we make them transparent)
-    float               LastAlpha;
-    bool                LastFocusedHadNavWindow;// Instead of maintaining a LastFocusedWindow (which may be harder to correctly maintain), we merely store whether NavWindow != NULL last time the viewport was focused.
-    short               PlatformMonitor;
-    ImDrawList*         BgFgDrawLists[2];       // Convenience background (0) and foreground (1) draw lists. We use them to draw software mouser cursor when io.MouseDrawCursor is set and to draw most debug overlays.
-    int                 BgFgDrawListsLastFrameActive[2]; // Last frame the background (0) and foreground (1) draw lists were used.
-    float               BgFgDrawListsLastTimeActive[2];  // Timestamps for Gc.
-    ImDrawData          DrawDataP;
-    ImDrawDataBuilder   DrawDataBuilder;        // Temporary data while building final ImDrawData
-    v2              LastPlatformPos;
-    v2              LastPlatformSize;
-    v2              LastRendererSize;
+struct ImGuiViewportP : public ImGuiViewport {
+    ImGuiWindow *Window; // Set when the viewport is owned by a window (and ImGuiViewportFlags_CanHostOtherWindows is NOT set)
+    int         Idx;
+    int         LastFrameActive; // Last frame number this viewport was activated by a window
+    int         LastFocusedStampCount; // Last stamp number from when a window hosted by this viewport was focused (by comparing this value between two viewports we have an implicit viewport z-order we use as fallback)
+    ImGuiID     LastNameHash;
+    v2          LastPos;
+    v2          LastSize;
+    float       Alpha; // Window opacity (when dragging dockable windows/viewports we make them transparent)
+    float       LastAlpha;
+    bool        LastFocusedHadNavWindow; // Instead of maintaining a LastFocusedWindow (which may be harder to correctly maintain), we merely store whether NavWindow != NULL last time the viewport was focused.
+    short       PlatformMonitor;
+    ImDrawList *BgFgDrawLists[2]; // Convenience background (0) and foreground (1) draw lists. We use them to draw software mouser cursor when io.MouseDrawCursor is set and to draw most debug overlays.
+    c32 BgFgDrawListsLastFrameActive[2]; // Last frame the background (0) and foreground (1) draw lists were used.
+    f32 BgFgDrawListsLastTimeActive[2]; // Timestamps for Gc.
+    ImDrawData DrawDataP;
+    ImDrawDataBuilder DrawDataBuilder; // Temporary data while building final ImDrawData
+    v2 LastPlatformPos;
+    v2 LastPlatformSize;
+    v2 LastRendererSize;
 
     // Per-viewport work area
     // - Insets are >= 0.0f values, distance from viewport corners to work area.

@@ -26,11 +26,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "imgui.h"
-#ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
-// System includes
-#include <stdint.h>     // intptr_t
-// #define STB_TEXT_HAS_SELECTION
+#include "core.hpp"
+#include "util.hpp"
+#ifndef IMGUI_DISABLE
 //-------------------------------------------------------------------------
 // Warnings
 //-------------------------------------------------------------------------

@@ -50,25 +50,35 @@
 			"language" : "CXX",
 			"source" : "/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp"
 		},
-		"CMakeFiles/public_engine.dir/src/core/editor.cpp.o" : 
+		"CMakeFiles/public_engine.dir/includes/imgui_impl_glfw.cpp.o" : 
 		{
 			"language" : "CXX",
-			"source" : "/home/ai/Public Engine/src/core/editor.cpp"
+			"source" : "/home/ai/Public Engine/includes/imgui_impl_glfw.cpp"
 		},
-		"CMakeFiles/public_engine.dir/src/core/glfw.cpp.o" : 
+		"CMakeFiles/public_engine.dir/includes/imgui_impl_vulkan.cpp.o" : 
 		{
 			"language" : "CXX",
-			"source" : "/home/ai/Public Engine/src/core/glfw.cpp"
+			"source" : "/home/ai/Public Engine/includes/imgui_impl_vulkan.cpp"
 		},
-		"CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o" : 
+		"CMakeFiles/public_engine.dir/main.cpp.o" : 
 		{
 			"language" : "CXX",
-			"source" : "/home/ai/Public Engine/src/core/vulkan.cpp"
+			"source" : "/home/ai/Public Engine/main.cpp"
 		},
-		"CMakeFiles/public_engine.dir/src/main.cpp.o" : 
+		"CMakeFiles/public_engine.dir/src/editor.cpp.o" : 
 		{
 			"language" : "CXX",
-			"source" : "/home/ai/Public Engine/src/main.cpp"
+			"source" : "/home/ai/Public Engine/src/editor.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/glfw.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/glfw.cpp"
+		},
+		"CMakeFiles/public_engine.dir/src/vulkan.cpp.o" : 
+		{
+			"language" : "CXX",
+			"source" : "/home/ai/Public Engine/src/vulkan.cpp"
 		}
 	}
 }

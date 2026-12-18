@@ -19,8 +19,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "imgui.h"
-#ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
+#include "core.hpp"
+#include "util.hpp"
+#ifndef IMGUI_DISABLE
 #ifdef IMGUI_ENABLE_FREETYPE
 #include "misc/freetype/imgui_freetype.h"
 #endif
@@ -377,7 +379,13 @@ void ImGui::StyleColorsLight(ImGuiStyle* dst)
     colors[ImGuiCol_NavWindowingDimBg]      = v4(0.20f, 0.20f, 0.20f, 0.20f);
     colors[ImGuiCol_ModalWindowDimBg]       = v4(0.20f, 0.20f, 0.20f, 0.35f);
 }
-
+void ChangeStyleColors(Styles styles) {
+    switch (styles) {
+        case Styles::DARK: default: ImGui::StyleColorsDark(); break;
+        case Styles::LIGHT: ImGui::StyleColorsLight(); break;
+        case Styles::CLASSIC: ImGui::StyleColorsClassic(); break;
+    }
+};
 //-----------------------------------------------------------------------------
 // [SECTION] ImDrawList
 //-----------------------------------------------------------------------------

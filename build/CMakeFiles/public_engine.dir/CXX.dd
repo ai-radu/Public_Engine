@@ -9,11 +9,15 @@ build CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o: dyndep
 
 build CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o: dyndep
 
-build CMakeFiles/public_engine.dir/src/main.cpp.o: dyndep
+build CMakeFiles/public_engine.dir/main.cpp.o: dyndep
 
-build CMakeFiles/public_engine.dir/src/core/editor.cpp.o: dyndep
+build CMakeFiles/public_engine.dir/src/editor.cpp.o: dyndep
 
-build CMakeFiles/public_engine.dir/src/core/glfw.cpp.o: dyndep
+build CMakeFiles/public_engine.dir/src/glfw.cpp.o: dyndep
 
-build CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o: dyndep
+build CMakeFiles/public_engine.dir/src/vulkan.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui_impl_glfw.cpp.o: dyndep
+
+build CMakeFiles/public_engine.dir/includes/imgui_impl_vulkan.cpp.o: dyndep
 

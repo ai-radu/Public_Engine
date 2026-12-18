@@ -440,12 +440,10 @@ IMPLEMENTING SUPPORT for ImGuiBackendFlags_RendererHasTextures:
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "imgui.h"
-#ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
+#include "core.hpp"
 #include "util.hpp"
-// System includes
-#include <stdio.h>      // vsnprintf, sscanf, printf
-#include <stdint.h>     // intptr_t
+#ifndef IMGUI_DISABLE
 #ifndef IMGUI_DISABLE_TIME_FUNCTIONS
 #include <time.h>       // time(), localtime_r()/localtime_s()
 #if defined(_WIN32)
@@ -3424,21 +3422,15 @@ ImGuiContext* ImGui::CreateContext(ImFontAtlas* shared_font_atlas)
     return ctx;
 }
 
-void ImGui::DestroyContext(ImGuiContext* ctx)
-{
-    ImGuiContext* prev_ctx = GetCurrentContext();
-    if (ctx == NULL) //-V1051
-        ctx = prev_ctx;
+void ImGui::DestroyContext(ImGuiContext *ctx) {
+    ImGuiContext *prev_ctx = GetCurrentContext();
+    if (ctx == NULL) ctx = prev_ctx; //-V1051
     SetCurrentContext(ctx);
     Shutdown();
     SetCurrentContext((prev_ctx != ctx) ? prev_ctx : NULL);
     IM_DELETE(ctx);
 }
-
-// IMPORTANT: interactive elements requires a fixed ###xxx suffix, it must be same in ALL languages to allow for automation.
-static const ImGuiLocEntry GLocalizationEntriesEnUS[] =
-{
-    { ImGuiLocKey_VersionStr,           "Dear ImGui " IMGUI_VERSION " (" IM_STRINGIFY(IMGUI_VERSION_NUM) ")" },
+static const ImGuiLocEntry GLocalizationEntriesEnUS[] = { // IMPORTANT: interactive elements requires a fixed ###xxx suffix, it must be same in ALL languages to allow for automation.
     { ImGuiLocKey_TableSizeOne,         "Size column to fit###SizeOne"          },
     { ImGuiLocKey_TableSizeAllFit,      "Size all columns to fit###SizeAll"     },
     { ImGuiLocKey_TableSizeAllDefault,  "Size all columns to auto###SizeAll"    },
@@ -3456,12 +3448,9 @@ static const ImGuiLocEntry GLocalizationEntriesEnUS[] =
     { ImGuiLocKey_DockingHoldShiftToDock,       "Hold SHIFT to enable Docking window."  },
     { ImGuiLocKey_DockingDragToUndockOrMoveNode,"Click and drag to move or undock whole node."    },
 };
-
-ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
-{
+ImGuiContext::ImGuiContext(ImFontAtlas *shared_font_atlas) {
     IO.Ctx = this;
     InputTextState.Ctx = this;
-
     Initialized = false;
     WithinFrameScope = WithinFrameScopeWithImplicitWindow = false;
     TestEngineHookItems = false;
@@ -3470,22 +3459,18 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     Time = 0.0f;
     memset(ContextName, 0, sizeof(ContextName));
     ConfigFlagsCurrFrame = ConfigFlagsLastFrame = ImGuiConfigFlags_None;
-
     Font = NULL;
     FontBaked = NULL;
-    FontSize = FontSizeBase = FontBakedScale = CurrentDpiScale = 0.0f;
-    CurrentPixelDensity = 1.0f;
+    FontSize = FontSizeBase = FontBakedScale = CurrentDpiScale = 0.f;
+    CurrentPixelDensity = 1.f;
     IO.Fonts = shared_font_atlas ? shared_font_atlas : IM_NEW(ImFontAtlas)();
-    if (shared_font_atlas == NULL)
-        IO.Fonts->OwnerContext = this;
+    if (shared_font_atlas == NULL) IO.Fonts->OwnerContext = this;
     WithinEndChildID = WithinEndPopupID = 0;
     TestEngine = NULL;
-
     InputEventsNextMouseSource = ImGuiMouseSource_Mouse;
     InputEventsNextEventId = 1;
-
     WindowsActiveCount = 0;
-    WindowsBorderHoverPadding = 0.0f;
+    WindowsBorderHoverPadding = 0.f;
     CurrentWindow = NULL;
     HoveredWindow = NULL;
     HoveredWindowUnderMovingWindow = NULL;
@@ -3493,20 +3478,19 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     MovingWindow = NULL;
     WheelingWindow = NULL;
     WheelingWindowStartFrame = WheelingWindowScrolledFrame = -1;
-    WheelingWindowReleaseTimer = 0.0f;
-
+    WheelingWindowReleaseTimer = 0.f;
     DebugDrawIdConflictsId = 0;
     DebugHookIdInfoId = 0;
     HoveredId = HoveredIdPreviousFrame = 0;
     HoveredIdPreviousFrameItemCount = 0;
     HoveredIdAllowOverlap = false;
     HoveredIdIsDisabled = false;
-    HoveredIdTimer = HoveredIdNotActiveTimer = 0.0f;
+    HoveredIdTimer = HoveredIdNotActiveTimer = 0.f;
     ItemUnclipByLog = false;
     AnyIdHasBeenEditedThisFrame = false;
     ActiveId = 0;
     ActiveIdIsAlive = 0;
-    ActiveIdTimer = 0.0f;
+    ActiveIdTimer = 0.f;
     ActiveIdIsJustActivated = false;
     ActiveIdWasSelected = ActiveIdWasSoleSelected = false;
     ActiveIdAllowOverlap = false;
@@ -3515,7 +3499,7 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     ActiveIdHasBeenEditedBefore = false;
     ActiveIdHasBeenEditedThisFrame = false;
     ActiveIdFromShortcut = false;
-    ActiveIdClickOffset = v2(-1, -1);
+    ActiveIdClickOffset = v2(-1.f, -1.f);
     ActiveIdSource = ImGuiInputSource_None;
     ActiveIdWindow = NULL;
     ActiveIdMouseButton = -1;
@@ -3524,25 +3508,20 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     memset(&DeactivatedItemData, 0, sizeof(DeactivatedItemData));
     memset(&ActiveIdValueOnActivation, 0, sizeof(ActiveIdValueOnActivation));
     LastActiveId = 0;
-    LastActiveIdTimer = 0.0f;
+    LastActiveIdTimer = 0.f;
     LastActiveIdWasSelected = LastActiveIdWasSoleSelected = false;
-
-    LastKeyboardKeyPressTime = LastKeyModsChangeTime = LastKeyModsChangeFromNoneTime = -1.0;
-
+    LastKeyboardKeyPressTime = LastKeyModsChangeTime = LastKeyModsChangeFromNoneTime = -1.f;
     ActiveIdUsingNavDirMask = 0x00;
     ActiveIdUsingAllKeyboardKeys = false;
-
     CurrentFocusScopeId = 0;
     CurrentItemFlags = ImGuiItemFlags_None;
     DebugShowGroupRects = false;
     GcCompactAll = false;
-
     CurrentViewport = NULL;
     MouseViewport = MouseLastHoveredViewport = NULL;
     PlatformLastFocusedViewportId = 0;
     ViewportCreatedCount = PlatformWindowsCreatedCount = 0;
     ViewportFocusedStampCount = 0;
-
     NavCursorVisible = false;
     NavHighlightItemUnderNav = false;
     NavMousePosDirty = false;
@@ -3556,11 +3535,10 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     NavNextActivateId = 0;
     NavActivateFlags = NavNextActivateFlags = ImGuiActivateFlags_None;
     NavHighlightActivatedId = 0;
-    NavHighlightActivatedTimer = 0.0f;
+    NavHighlightActivatedTimer = 0.f;
     NavInputSource = ImGuiInputSource_Keyboard;
     NavLastValidSelectionUserData = ImGuiSelectionUserData_Invalid;
     NavCursorHideFrames = 0;
-
     NavAnyRequest = false;
     NavInitRequest = false;
     NavInitRequestFromMove = false;
@@ -3574,12 +3552,10 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     NavScoringDebugCount = 0;
     NavTabbingDir = 0;
     NavTabbingCounter = 0;
-
     NavJustMovedFromFocusScopeId = NavJustMovedToId = NavJustMovedToFocusScopeId = 0;
     NavJustMovedToKeyMods = ImGuiMod_None;
     NavJustMovedToIsTabbing = NavJustMovedToIsInit = false;
     NavJustMovedToHasSelectionData = false;
-
     // All platforms use Ctrl+Tab but Ctrl<>Super are swapped on Mac...
     // FIXME: Because this value is stored, it annoyingly interfere with toggling io.ConfigMacOSXBehaviors updating this..
     ConfigNavEnableTabbing = true;
@@ -3588,12 +3564,10 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     ConfigNavWindowingKeyPrev = IO.ConfigMacOSXBehaviors ? (ImGuiMod_Super | ImGuiMod_Shift | ImGuiKey_Tab) : (ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Tab);
     NavWindowingTarget = NavWindowingTargetAnim = NavWindowingListWindow = NULL;
     NavWindowingInputSource = ImGuiInputSource_None;
-    NavWindowingTimer = NavWindowingHighlightAlpha = 0.0f;
+    NavWindowingTimer = NavWindowingHighlightAlpha = 0.f;
     NavWindowingToggleLayer = false;
     NavWindowingToggleKey = ImGuiKey_None;
-
-    DimBgRatio = 0.0f;
-
+    DimBgRatio = 0.f;
     DragDropActive = DragDropWithinSource = DragDropWithinTarget = false;
     DragDropSourceFlags = ImGuiDragDropFlags_None;
     DragDropSourceFrameCount = -1;
@@ -3601,32 +3575,26 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     DragDropTargetId = 0;
     DragDropTargetFullViewport = 0;
     DragDropAcceptFlagsCurr = DragDropAcceptFlagsPrev = ImGuiDragDropFlags_None;
-    DragDropAcceptIdCurrRectSurface = 0.0f;
+    DragDropAcceptIdCurrRectSurface = 0.f;
     DragDropAcceptIdPrev = DragDropAcceptIdCurr = 0;
     DragDropAcceptFrameCount = -1;
     DragDropHoldJustPressedId = 0;
     memset(DragDropPayloadBufLocal, 0, sizeof(DragDropPayloadBufLocal));
-
     ClipperTempDataStacked = 0;
-
     CurrentTable = NULL;
     TablesTempDataStacked = 0;
-
     CurrentTabBar = NULL;
-    ConfigDockingTabBarFlags = ImGuiTabBarFlags_SaveSettings | ImGuiTabBarFlags_DockNode;           // Don't clear those!
-    ConfigDockingTabBarFlags |= ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_AutoSelectNewTabs;  // | ImGuiTabBarFlags_NoTabListScrollingButtons;
-    ConfigDockingTabBarFlags |= ImGuiTabBarFlags_FittingPolicyMixed;                                // Enforce default policy. Since 1.92.2 this is now reasonable. May expose to public IO if needed. (#9596, #8800, #3421)
+    // TODO
+    ConfigDockingTabBarFlags = ImGuiTabBarFlags_SaveSettings | ImGuiTabBarFlags_DockNode; // Don't clear those!
+    ConfigDockingTabBarFlags |= ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_AutoSelectNewTabs; // | ImGuiTabBarFlags_NoTabListScrollingButtons;
+    ConfigDockingTabBarFlags |= ImGuiTabBarFlags_FittingPolicyMixed; // Enforce default policy. Since 1.92.2 this is now reasonable. May expose to public IO if needed. (#9596, #8800, #3421)
     ConfigDockingTabBarFlags |= ImGuiTabBarFlags_DrawSelectedOverline;
-
     CurrentMultiSelect = NULL;
     MultiSelectTempDataStacked = 0;
-
     HoverItemDelayId = HoverItemDelayIdPreviousFrame = HoverItemUnlockedStationaryId = HoverWindowUnlockedStationaryId = 0;
-    HoverItemDelayTimer = HoverItemDelayClearTimer = 0.0f;
-
+    HoverItemDelayTimer = HoverItemDelayClearTimer = 0.f;
     MouseCursor = ImGuiMouseCursor_Arrow;
-    MouseStationaryTimer = 0.0f;
-
+    MouseStationaryTimer = 0.f;
     MixedValueLabel = "-";
     InputTextPasswordFontBackupFlags = ImFontFlags_None;
     InputTextReactivateId = 0;
@@ -3634,34 +3602,29 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     memset(&DataTypeZeroValue, 0, sizeof(DataTypeZeroValue));
     BeginMenuDepth = BeginComboDepth = 0;
     ColorEditCurrentID = ColorEditSavedID = 0;
-    ColorEditSavedHue = ColorEditSavedSat = 0.0f;
+    ColorEditSavedHue = ColorEditSavedSat = 0.f;
     ColorEditSavedColor = 0;
     WindowResizeRelativeMode = false;
     ScrollbarSeekMode = 0;
-    ScrollbarClickDeltaToGrabCenter = 0.0f;
-    SliderGrabClickOffset = 0.0f;
-    SliderCurrentAccum = 0.0f;
+    ScrollbarClickDeltaToGrabCenter = 0.f;
+    SliderGrabClickOffset = 0.f;
+    SliderCurrentAccum = 0.f;
     SliderCurrentAccumDirty = false;
     DragCurrentAccumDirty = false;
-    DragCurrentAccum = 0.0f;
-    DragSpeedDefaultRatio = 1.0f / 100.0f;
-    DisabledAlphaBackup = 0.0f;
+    DragCurrentAccum = 0.f;
+    DragSpeedDefaultRatio = 1.f / 100.f;
+    DisabledAlphaBackup = 0.f;
     DisabledStackSize = 0;
     TooltipOverrideCount = 0;
     TooltipPreviousWindow = NULL;
-
-    PlatformImeData.InputPos = v2(0.0f, 0.0f);
-    PlatformImeDataPrev.InputPos = v2(-1.0f, -1.0f); // Different to ensure initial submission
-
+    PlatformImeData.InputPos = v2(0.f, 0.f);
+    PlatformImeDataPrev.InputPos = v2(-1.f, -1.f); // Different to ensure initial submission
     DockNodeWindowMenuHandler = NULL;
-
     SettingsLoaded = false;
-    SettingsDirtyTimer = 0.0f;
+    SettingsDirtyTimer = 0.f;
     HookIdNext = 0;
     DemoMarkerCallback = NULL;
-
     memset(LocalizationTable, 0, sizeof(LocalizationTable));
-
     LogEnabled = false;
     LogLineFirstItem = false;
     LogFlags = ImGuiLogFlags_None;
@@ -3671,13 +3634,11 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     LogLinePosY = f32_MAX;
     LogDepthRef = 0;
     LogDepthToExpand = LogDepthToExpandDefault = 2;
-
     ErrorCallback = NULL;
     ErrorCallbackUserData = NULL;
     ErrorFirst = true;
     ErrorCountCurrentFrame = 0;
     StackSizesInBeginForCurrentWindow = NULL;
-
     DebugDrawIdConflictsCount = 0;
     DebugLogFlags = ImGuiDebugLogFlags_EventError | ImGuiDebugLogFlags_OutputToTTY;
     DebugLocateId = 0;
@@ -3689,34 +3650,27 @@ ImGuiContext::ImGuiContext(ImFontAtlas* shared_font_atlas)
     DebugItemPickerActive = false;
     DebugItemPickerMouseButton = ImGuiMouseButton_Left;
     DebugItemPickerBreakId = 0;
-    DebugFlashStyleColorTime = 0.0f;
+    DebugFlashStyleColorTime = 0.f;
     DebugFlashStyleColorIdx = ImGuiCol_COUNT;
     DebugHoveredDockNode = NULL;
-
     // Same as DebugBreakClearData(). Those fields are scattered in their respective subsystem to stay in hot-data locations
     DebugBreakInWindow = 0;
     DebugBreakInTable = 0;
     DebugBreakInLocateId = false;
     DebugBreakKeyChord = ImGuiKey_Pause;
     DebugBreakInShortcutRouting = ImGuiKey_None;
-
     memset(FramerateSecPerFrame, 0, sizeof(FramerateSecPerFrame));
     FramerateSecPerFrameIdx = FramerateSecPerFrameCount = 0;
-    FramerateSecPerFrameAccum = 0.0f;
+    FramerateSecPerFrameAccum = 0.f;
     WantCaptureMouseNextFrame = WantCaptureKeyboardNextFrame = WantTextInputNextFrame = -1;
     memset(TempKeychordName, 0, sizeof(TempKeychordName));
 }
-
-ImGuiContext::~ImGuiContext()
-{
+ImGuiContext::~ImGuiContext() {
     assert(Initialized == false && "Forgot to call DestroyContext()?");
 }
-
-void ImGui::Initialize()
-{
-    ImGuiContext& g = *GImGui;
+void ImGui::Initialize() {
+    ImGuiContext &g = *GImGui;
     assert(!g.Initialized && !g.SettingsLoaded);
-
     // Add .ini handle for ImGuiWindow and ImGuiTable types
     {
         ImGuiSettingsHandler ini_handler;
@@ -3785,47 +3739,26 @@ void ImGui::Initialize()
     g.Initialized = true;
 }
 
-// This function is merely here to free heap allocations.
-void ImGui::Shutdown()
-{
-    ImGuiContext& g = *GImGui;
+void ImGui::Shutdown() { // This function is merely here to free heap allocations.
+    ImGuiContext &g = *GImGui;
     IM_ASSERT_USER_ERROR(g.IO.BackendPlatformUserData == NULL, "Forgot to shutdown Platform backend?");
     IM_ASSERT_USER_ERROR(g.IO.BackendRendererUserData == NULL, "Forgot to shutdown Renderer backend?");
-    for (ImGuiViewportP* viewport : g.Viewports)
-    {
+    for (ImGuiViewportP *viewport : g.Viewports) {
         IM_UNUSED(viewport);
         IM_ASSERT_USER_ERROR(viewport->RendererUserData == NULL && viewport->PlatformUserData == NULL && viewport->PlatformHandle == NULL, "Backend or app forgot to call DestroyPlatformWindows()?");
     }
-
-    // The fonts atlas can be used prior to calling NewFrame(), so we clear it even if g.Initialized is FALSE (which would happen if we never called NewFrame)
-    for (ImFontAtlas* atlas : g.FontAtlases)
-    {
+    for (ImFontAtlas *atlas : g.FontAtlases) { // The fonts atlas can be used prior to calling NewFrame(), so we clear it even if g.Initialized is FALSE (which would happen if we never called NewFrame)
         UnregisterFontAtlas(atlas);
-        if (atlas->OwnerContext == &g)
-        {
+        if (atlas->OwnerContext == &g) {
             assert(atlas->RefCount == 0 && "Destroying context owning a ImFontAtlas which is still used elsewhere!");
-            if (atlas->RefCount == 0)
-            {
-                atlas->Locked = false;
-                IM_DELETE(atlas);
-            }
+            if (atlas->RefCount == 0) { atlas->Locked = false; IM_DELETE(atlas); }
         }
     }
     g.DrawListSharedData.TempBuffer.clear();
-
-    // Cleanup of other data are conditional on actually having initialized Dear ImGui.
-    if (!g.Initialized)
-        return;
-
-    // Save settings (unless we haven't attempted to load them: CreateContext/DestroyContext without a call to NewFrame shouldn't save an empty file)
-    if (g.SettingsLoaded && g.IO.IniFilename != NULL)
-        SaveIniSettingsToDisk(g.IO.IniFilename);
-
-    // Shutdown extensions
-    DockContextShutdown(&g);
-
+    if (!g.Initialized) return; // Cleanup of other data are conditional on actually having initialized Dear ImGui.
+    if (g.SettingsLoaded && g.IO.IniFilename != NULL) SaveIniSettingsToDisk(g.IO.IniFilename); // Save settings (unless we haven't attempted to load them: CreateContext/DestroyContext without a call to NewFrame shouldn't save an empty file)
+    DockContextShutdown(&g); // Shutdown extensions
     CallContextHooks(&g, ImGuiContextHookType_Shutdown);
-
     // Clear everything else
     g.Windows.clear_delete();
     g.WindowsFocusOrder.clear();
@@ -3837,43 +3770,32 @@ void ImGui::Shutdown()
     g.HoveredWindow = g.HoveredWindowUnderMovingWindow = NULL;
     g.ActiveIdWindow = NULL;
     g.MovingWindow = NULL;
-
     g.KeysRoutingTable.Clear();
-
     g.ColorStack.clear();
     g.StyleVarStack.clear();
     g.FontStack.clear();
     g.OpenPopupStack.clear();
     g.BeginPopupStack.clear();
     g.TreeNodeStack.clear();
-
     g.CurrentViewport = g.MouseViewport = g.MouseLastHoveredViewport = NULL;
     g.Viewports.clear_delete();
-
     g.TabBars.Clear();
     g.CurrentTabBarStack.clear();
     g.ShrinkWidthBuffer.clear();
-
     g.ClipperTempData.clear_destruct();
-
     g.Tables.Clear();
     g.TablesTempData.clear_destruct();
     g.DrawChannelsTempMergeBuffer.clear();
-
     g.MultiSelectStorage.Clear();
     g.MultiSelectTempData.clear_destruct();
-
     g.ClipboardHandlerData.clear();
     g.MenusIdSubmittedThisFrame.clear();
     g.InputTextState.ClearFreeMemory();
     g.InputTextLineIndex.clear();
     g.InputTextDeactivatedState.ClearFreeMemory();
-
     g.SettingsWindows.clear();
     g.SettingsHandlers.clear();
-
-    if (g.LogFile)
-    {
+    if (g.LogFile) {
 #ifndef IMGUI_DISABLE_TTY_FUNCTIONS
         if (g.LogFile != stdout)
 #endif
@@ -3883,10 +3805,8 @@ void ImGui::Shutdown()
     g.LogBuffer.clear();
     g.DebugLogBuf.clear();
     g.DebugLogIndex.clear();
-
     g.Initialized = false;
 }
-
 // When using multiple context it can be helpful to give name a name.
 // (A) Will be visible in debugger, (B) Will be included in all IMGUI_DEBUG_LOG() calls, (C) Should be <= 15 characters long.
 void ImGui::SetContextName(ImGuiContext* ctx, const char* name)
@@ -4522,12 +4442,6 @@ void ImGui::SetClipboardText(const char* text)
     if (g.PlatformIO.Platform_SetClipboardTextFn != NULL)
         g.PlatformIO.Platform_SetClipboardTextFn(&g, text);
 }
-
-const char* ImGui::GetVersion()
-{
-    return IMGUI_VERSION;
-}
-
 ImGuiIO& ImGui::GetIO()
 {
     assert(GImGui != NULL && "No current context. Did you call ImGui::CreateContext() and ImGui::SetCurrentContext() ?");
@@ -4951,168 +4865,103 @@ static void SetupDrawListSharedData()
         g.DrawListSharedData.InitialDrawFlags |= ImDrawFlags_UseVtxOffset;
 }
 
-void ImGui::NewFrame()
-{
+void ImGui::NewFrame() {
     assert(GImGui != NULL && "No current context. Did you call ImGui::CreateContext() and ImGui::SetCurrentContext() ?");
-    ImGuiContext& g = *GImGui;
-
+    ImGuiContext &g = *GImGui;
     // Remove pending delete hooks before frame start.
     // This deferred removal avoid issues of removal while iterating the hook vector
-    for (int n = g.Hooks.Size - 1; n >= 0; n--)
-        if (g.Hooks[n].Type == ImGuiContextHookType_PendingRemoval_)
-            g.Hooks.erase(&g.Hooks[n]);
-
+    for (c32 n = g.Hooks.Size - 1; n >= 0; n--) if (g.Hooks[n].Type == ImGuiContextHookType_PendingRemoval_) g.Hooks.erase(&g.Hooks[n]);
     CallContextHooks(&g, ImGuiContextHookType_NewFramePre);
-
     // Check and assert for various common IO and Configuration mistakes
     g.ConfigFlagsLastFrame = g.ConfigFlagsCurrFrame;
     ErrorCheckNewFrameSanityChecks();
     g.ConfigFlagsCurrFrame = g.IO.ConfigFlags;
-
     // Load settings on first frame, save settings when modified (after a delay)
     UpdateSettings();
-
     g.Time += g.IO.DeltaTime;
     g.FrameCount += 1;
     g.SessionDate = ImGuiPackedDate(g.PlatformIO.Platform_SessionDate);
     g.TooltipOverrideCount = 0;
     g.WindowsActiveCount = 0;
     g.MenusIdSubmittedThisFrame.resize(0);
-
     // Calculate frame-rate for the user, as a purely luxurious feature
     g.FramerateSecPerFrameAccum += g.IO.DeltaTime - g.FramerateSecPerFrame[g.FramerateSecPerFrameIdx];
     g.FramerateSecPerFrame[g.FramerateSecPerFrameIdx] = g.IO.DeltaTime;
     g.FramerateSecPerFrameIdx = (g.FramerateSecPerFrameIdx + 1) % IM_COUNTOF(g.FramerateSecPerFrame);
     g.FramerateSecPerFrameCount = ImMin(g.FramerateSecPerFrameCount + 1, IM_COUNTOF(g.FramerateSecPerFrame));
-    g.IO.Framerate = (g.FramerateSecPerFrameAccum > 0.0f) ? (1.0f / (g.FramerateSecPerFrameAccum / (f32)g.FramerateSecPerFrameCount)) : f32_MAX;
-
+    g.IO.Framerate = (g.FramerateSecPerFrameAccum > 0.f) ? (1.f / (g.FramerateSecPerFrameAccum / (f32)g.FramerateSecPerFrameCount)) : f32_MAX;
     // Process input queue (trickle as many events as possible), turn events into writes to IO structure
     g.InputEventsTrail.resize(0);
     UpdateInputEvents(g.IO.ConfigInputTrickleEventQueue);
-
     // Update viewports (after processing input queue, so io.MouseHoveredViewport is set)
     UpdateViewportsNewFrame();
-
     // Update texture list (collect destroyed textures, etc.)
     UpdateTexturesNewFrame();
-
     // Setup current font and draw list shared data
     SetupDrawListSharedData();
     UpdateFontsNewFrame();
-
     g.WithinFrameScope = true;
-
     // Mark rendering data as invalid to prevent user who may have a handle on it to use it.
-    for (ImGuiViewportP* viewport : g.Viewports)
-    {
-        viewport->DrawData = NULL;
-        viewport->DrawDataP.Valid = false;
-    }
-
+    for (ImGuiViewportP *viewport : g.Viewports) { viewport->DrawData = NULL; viewport->DrawDataP.Valid = false; }
     // Drag and drop keep the source ID alive so even if the source disappear our state is consistent
-    if (g.DragDropActive && g.DragDropPayload.SourceId == g.ActiveId)
-        KeepAliveID(g.DragDropPayload.SourceId);
-
+    if (g.DragDropActive && g.DragDropPayload.SourceId == g.ActiveId) KeepAliveID(g.DragDropPayload.SourceId);
     // [DEBUG]
-    if (!g.IO.ConfigDebugHighlightIdConflicts || !g.IO.KeyCtrl) // Count is locked while holding Ctrl
-        g.DebugDrawIdConflictsId = 0;
-    if (g.IO.ConfigDebugHighlightIdConflicts && g.HoveredIdPreviousFrameItemCount > 1)
-        g.DebugDrawIdConflictsId = g.HoveredIdPreviousFrame;
-
+    if (!g.IO.ConfigDebugHighlightIdConflicts || !g.IO.KeyCtrl) g.DebugDrawIdConflictsId = 0; // Count is locked while holding Ctrl
+    if (g.IO.ConfigDebugHighlightIdConflicts && g.HoveredIdPreviousFrameItemCount > 1) g.DebugDrawIdConflictsId = g.HoveredIdPreviousFrame;
     // Update HoveredId data
-    if (!g.HoveredIdPreviousFrame)
-        g.HoveredIdTimer = 0.0f;
-    if (!g.HoveredIdPreviousFrame || (g.HoveredId && g.ActiveId == g.HoveredId))
-        g.HoveredIdNotActiveTimer = 0.0f;
-    if (g.HoveredId)
-        g.HoveredIdTimer += g.IO.DeltaTime;
-    if (g.HoveredId && g.ActiveId != g.HoveredId)
-        g.HoveredIdNotActiveTimer += g.IO.DeltaTime;
+    if (!g.HoveredIdPreviousFrame) g.HoveredIdTimer = 0.0f;
+    if (!g.HoveredIdPreviousFrame || (g.HoveredId && g.ActiveId == g.HoveredId)) g.HoveredIdNotActiveTimer = 0.f;
+    if (g.HoveredId) g.HoveredIdTimer += g.IO.DeltaTime;
+    if (g.HoveredId && g.ActiveId != g.HoveredId) g.HoveredIdNotActiveTimer += g.IO.DeltaTime;
     g.HoveredIdPreviousFrame = g.HoveredId;
     g.HoveredIdPreviousFrameItemCount = 0;
     g.HoveredId = 0;
     g.HoveredIdAllowOverlap = false;
     g.HoveredIdIsDisabled = false;
-
     // Clear ActiveID if the item is not alive anymore.
     // In 1.87, the common most call to KeepAliveID() was moved from GetID() to ItemAdd().
     // As a result, custom widget using ButtonBehavior() _without_ ItemAdd() need to call KeepAliveID() themselves.
-    if (g.ActiveId != 0 && g.ActiveIdIsAlive != g.ActiveId && g.ActiveIdPreviousFrame == g.ActiveId)
-    {
-        IMGUI_DEBUG_LOG_ACTIVEID("NewFrame(): ClearActiveID() 0x%08X because it isn't marked alive anymore!\n", g.ActiveId);
-        ClearActiveID();
-    }
-
+    if (g.ActiveId != 0 && g.ActiveIdIsAlive != g.ActiveId && g.ActiveIdPreviousFrame == g.ActiveId) { IMGUI_DEBUG_LOG_ACTIVEID("NewFrame(): ClearActiveID() 0x%08X because it isn't marked alive anymore!\n", g.ActiveId); ClearActiveID(); }
     // Update ActiveId data (clear reference to active widget if the widget isn't alive anymore)
-    if (g.ActiveId)
-        g.ActiveIdTimer += g.IO.DeltaTime;
-    if (g.ActiveId && g.ActiveId == g.LastActiveId)
-    {
-        g.LastActiveIdWasSelected = g.ActiveIdWasSelected;
-        g.LastActiveIdWasSoleSelected = g.ActiveIdWasSoleSelected;
-    }
+    if (g.ActiveId) g.ActiveIdTimer += g.IO.DeltaTime;
+    if (g.ActiveId && g.ActiveId == g.LastActiveId) { g.LastActiveIdWasSelected = g.ActiveIdWasSelected; g.LastActiveIdWasSoleSelected = g.ActiveIdWasSoleSelected; }
     g.LastActiveIdTimer += g.IO.DeltaTime;
     g.ActiveIdPreviousFrame = g.ActiveId;
     g.ActiveIdIsAlive = 0;
     g.AnyIdHasBeenEditedThisFrame = false;
     g.ActiveIdHasBeenEditedThisFrame = false;
     g.ActiveIdIsJustActivated = false;
-    if (g.TempInputId != 0 && g.ActiveId != g.TempInputId)
-        g.TempInputId = 0;
-    if (g.InputTextReactivateId != 0 && g.InputTextReactivateId != g.DeactivatedItemData.ID)
-        g.InputTextReactivateId = 0;
-    if (g.ActiveId == 0)
-    {
-        g.ActiveIdUsingNavDirMask = 0x00;
-        g.ActiveIdUsingAllKeyboardKeys = false;
-    }
-    if (g.DeactivatedItemData.ElapseFrame < g.FrameCount)
-        g.DeactivatedItemData.ID = 0;
+    if (g.TempInputId != 0 && g.ActiveId != g.TempInputId) g.TempInputId = 0;
+    if (g.InputTextReactivateId != 0 && g.InputTextReactivateId != g.DeactivatedItemData.ID) g.InputTextReactivateId = 0;
+    if (g.ActiveId == 0) { g.ActiveIdUsingNavDirMask = 0x00; g.ActiveIdUsingAllKeyboardKeys = false; }
+    if (g.DeactivatedItemData.ElapseFrame < g.FrameCount) g.DeactivatedItemData.ID = 0;
     g.DeactivatedItemData.IsAlive = false;
-    if (g.InputTextDeactivatedState.ElapseFrame < g.FrameCount)
-        g.InputTextDeactivatedState.ID = 0;
-
+    if (g.InputTextDeactivatedState.ElapseFrame < g.FrameCount) g.InputTextDeactivatedState.ID = 0;
     // Record when we have been stationary as this state is preserved while over same item.
     // FIXME: The way this is expressed means user cannot alter HoverStationaryDelay during the frame to use varying values.
     // To allow this we should store HoverItemMaxStationaryTime+ID and perform the >= check in IsItemHovered() function.
-    if (g.HoverItemDelayId != 0 && g.MouseStationaryTimer >= g.Style.HoverStationaryDelay)
-        g.HoverItemUnlockedStationaryId = g.HoverItemDelayId;
-    else if (g.HoverItemDelayId == 0)
-        g.HoverItemUnlockedStationaryId = 0;
-    if (g.HoveredWindow != NULL && g.MouseStationaryTimer >= g.Style.HoverStationaryDelay)
-        g.HoverWindowUnlockedStationaryId = g.HoveredWindow->ID;
-    else if (g.HoveredWindow == NULL)
-        g.HoverWindowUnlockedStationaryId = 0;
-
+    if (g.HoverItemDelayId != 0 && g.MouseStationaryTimer >= g.Style.HoverStationaryDelay) g.HoverItemUnlockedStationaryId = g.HoverItemDelayId;
+    else if (g.HoverItemDelayId == 0) g.HoverItemUnlockedStationaryId = 0;
+    if (g.HoveredWindow != NULL && g.MouseStationaryTimer >= g.Style.HoverStationaryDelay) g.HoverWindowUnlockedStationaryId = g.HoveredWindow->ID;
+    else if (g.HoveredWindow == NULL) g.HoverWindowUnlockedStationaryId = 0;
     // Update hover delay for IsItemHovered() with delays and tooltips
     g.HoverItemDelayIdPreviousFrame = g.HoverItemDelayId;
-    if (g.HoverItemDelayId != 0)
-    {
-        g.HoverItemDelayTimer += g.IO.DeltaTime;
-        g.HoverItemDelayClearTimer = 0.0f;
-        g.HoverItemDelayId = 0;
-    }
-    else if (g.HoverItemDelayTimer > 0.0f)
-    {
+    if (g.HoverItemDelayId != 0) { g.HoverItemDelayTimer += g.IO.DeltaTime; g.HoverItemDelayClearTimer = 0.f; g.HoverItemDelayId = 0; }
+    else if (g.HoverItemDelayTimer > 0.f) {
         // This gives a little bit of leeway before clearing the hover timer, allowing mouse to cross gaps
         // We could expose 0.25f as style.HoverClearDelay but I am not sure of the logic yet, this is particularly subtle.
         g.HoverItemDelayClearTimer += g.IO.DeltaTime;
-        if (g.HoverItemDelayClearTimer >= ImMax(0.25f, g.IO.DeltaTime * 2.0f)) // ~7 frames at 30 Hz + allow for low framerate
-            g.HoverItemDelayTimer = g.HoverItemDelayClearTimer = 0.0f; // May want a decaying timer, in which case need to clamp at max first, based on max of caller last requested timer.
+        if (g.HoverItemDelayClearTimer >= ImMax(.25f, g.IO.DeltaTime * 2.f)) // ~7 frames at 30 Hz + allow for low framerate
+            g.HoverItemDelayTimer = g.HoverItemDelayClearTimer = 0.f; // May want a decaying timer, in which case need to clamp at max first, based on max of caller last requested timer.
     }
-
     // Close popups on focus lost (currently wip/opt-in)
-    //if (g.IO.AppFocusLost)
-    //    ClosePopupsExceptModals();
-
+    //if (g.IO.AppFocusLost) ClosePopupsExceptModals();
     // Update keyboard input state
     UpdateKeyboardInputs();
-
     //assert(g.IO.KeyCtrl == IsKeyDown(ImGuiKey_LeftCtrl) || IsKeyDown(ImGuiKey_RightCtrl));
     //assert(g.IO.KeyShift == IsKeyDown(ImGuiKey_LeftShift) || IsKeyDown(ImGuiKey_RightShift));
     //assert(g.IO.KeyAlt == IsKeyDown(ImGuiKey_LeftAlt) || IsKeyDown(ImGuiKey_RightAlt));
     //assert(g.IO.KeySuper == IsKeyDown(ImGuiKey_LeftSuper) || IsKeyDown(ImGuiKey_RightSuper));
-
     // Drag and drop
     g.DragDropAcceptIdPrev = g.DragDropAcceptIdCurr;
     g.DragDropAcceptIdCurr = 0;
@@ -5122,90 +4971,61 @@ void ImGui::NewFrame()
     g.DragDropWithinSource = false;
     g.DragDropWithinTarget = false;
     g.DragDropHoldJustPressedId = 0;
-    if (g.DragDropActive)
-    {
+    if (g.DragDropActive) {
         // Also works when g.ActiveId==0 (aka leftover payload in progress, no active id)
         // You may disable this externally by hijacking the input route:
         //  'if (GetDragDropPayload() != NULL) { Shortcut(ImGuiKey_Escape, ImGuiInputFlags_RouteGlobal | ImGuiInputFlags_RouteOverActive); }
         // but you will not get a return value from Shortcut() due to ActiveIdUsingAllKeyboardKeys logic. You can however poll IsKeyPressed(ImGuiKey_Escape) afterwards.
         ImGuiID owner_id = g.ActiveId ? g.ActiveId : ImHashStr("##DragDropCancelHandler");
-        if (Shortcut(ImGuiKey_Escape, ImGuiInputFlags_RouteGlobal, owner_id))
-        {
-            ClearActiveID();
-            ClearDragDrop();
-        }
+        if (Shortcut(ImGuiKey_Escape, ImGuiInputFlags_RouteGlobal, owner_id)) { ClearActiveID(); ClearDragDrop(); }
     }
     g.TooltipPreviousWindow = NULL;
-
     // Update keyboard/gamepad navigation
     NavUpdate();
-
     // Update mouse input state
     UpdateMouseInputs();
-
-    // Undocking
-    // (needs to be before UpdateMouseMovingWindowNewFrame so the window is already offset and following the mouse on the detaching frame)
+    // Undocking (needs to be before UpdateMouseMovingWindowNewFrame so the window is already offset and following the mouse on the detaching frame)
     DockContextNewFrameUpdateUndocking(&g);
-
     // Mark all windows as not visible and compact unused memory.
     assert(g.WindowsFocusOrder.Size <= g.Windows.Size);
-    const bool gc_all = (g.GcCompactAll || g.IO.ConfigMemoryCompactTimer < 0.0f);
+    cc1 gc_all = (g.GcCompactAll || g.IO.ConfigMemoryCompactTimer < 0.0f);
     cf32 memory_compact_start_time = gc_all ? f32_MAX : (f32)g.Time - g.IO.ConfigMemoryCompactTimer;
-    for (ImGuiWindow* window : g.Windows)
-    {
+    for (ImGuiWindow* window : g.Windows) {
         window->WasActive = window->Active;
         window->Active = false;
         window->WriteAccessed = false;
         window->BeginCountPreviousFrame = window->BeginCount;
         window->BeginCount = 0;
-
         // Garbage collect transient buffers of recently unused windows
-        if ((!window->WasActive || gc_all) && !window->MemoryCompacted && window->LastTimeActive < memory_compact_start_time)
-            GcCompactTransientWindowBuffers(window);
+        if ((!window->WasActive || gc_all) && !window->MemoryCompacted && window->LastTimeActive < memory_compact_start_time) GcCompactTransientWindowBuffers(window);
     }
-
     // Find hovered window
     // (needs to be before UpdateMouseMovingWindowNewFrame so we fill g.HoveredWindowUnderMovingWindow on the mouse release frame)
     // (currently needs to be done after the WasActive=Active loop and FindHoveredWindowEx uses ->Active)
     UpdateHoveredWindowAndCaptureFlags(g.IO.MousePos);
-
     // Handle user moving window with mouse (at the beginning of the frame to avoid input lag or sheering)
     UpdateMouseMovingWindowNewFrame();
-
     // Background darkening/whitening
-    if (GetTopMostPopupModal() != NULL || (g.NavWindowingTarget != NULL && g.NavWindowingHighlightAlpha > 0.0f))
-        g.DimBgRatio = ImMin(g.DimBgRatio + g.IO.DeltaTime * 6.0f, 1.0f);
-    else
-        g.DimBgRatio = ImMax(g.DimBgRatio - g.IO.DeltaTime * 10.0f, 0.0f);
-
+    if (GetTopMostPopupModal() != NULL || (g.NavWindowingTarget != NULL && g.NavWindowingHighlightAlpha > 0.f)) g.DimBgRatio = ImMin(g.DimBgRatio + g.IO.DeltaTime * 6.f, 1.f);
+    else g.DimBgRatio = ImMax(g.DimBgRatio - g.IO.DeltaTime * 10.f, 0.f);
     g.MouseCursor = ImGuiMouseCursor_Arrow;
     g.WantCaptureMouseNextFrame = g.WantCaptureKeyboardNextFrame = g.WantTextInputNextFrame = -1;
-
     // Platform IME data: reset for the frame
     g.PlatformImeDataPrev = g.PlatformImeData;
     g.PlatformImeData.WantVisible = g.PlatformImeData.WantTextInput = false;
-
     // Mouse wheel scrolling, scale
     UpdateMouseWheel();
-
     // Garbage collect transient buffers of recently unused tables
     for (int i = 0; i < g.TablesLastTimeActive.Size; i++)
-        if (g.TablesLastTimeActive[i] >= 0.0f && g.TablesLastTimeActive[i] < memory_compact_start_time)
-            TableGcCompactTransientBuffers(g.Tables.GetByIndex(i));
-    for (ImGuiTableTempData& table_temp_data : g.TablesTempData)
-    {
+        if (g.TablesLastTimeActive[i] >= 0.0f && g.TablesLastTimeActive[i] < memory_compact_start_time) TableGcCompactTransientBuffers(g.Tables.GetByIndex(i));
+    for (ImGuiTableTempData& table_temp_data : g.TablesTempData) {
         table_temp_data.ReconcileColumnsRequests.clear(); // Unusual: clear every frame because this is rarely used.
-        if (table_temp_data.LastTimeActive >= 0.0f && table_temp_data.LastTimeActive < memory_compact_start_time)
-            TableGcCompactTransientBuffers(&table_temp_data);
+        if (table_temp_data.LastTimeActive >= 0.0f && table_temp_data.LastTimeActive < memory_compact_start_time) TableGcCompactTransientBuffers(&table_temp_data);
     }
-    if (g.GcCompactAll)
-        GcCompactTransientMiscBuffers();
+    if (g.GcCompactAll) GcCompactTransientMiscBuffers();
     g.GcCompactAll = false;
-
     // Closing the focused window restore focus to the first active root window in descending z-order
-    if (g.NavWindow && !g.NavWindow->WasActive)
-        FocusTopMostWindowUnderOne(NULL, NULL, NULL, ImGuiFocusRequestFlags_RestoreFocusedChild);
-
+    if (g.NavWindow && !g.NavWindow->WasActive) FocusTopMostWindowUnderOne(NULL, NULL, NULL, ImGuiFocusRequestFlags_RestoreFocusedChild);
     // No window should be open at the beginning of the frame.
     // But in order to allow the user to call NewFrame() multiple times without calling Render(), we are doing an explicit clear.
     g.CurrentWindowStack.resize(0);
@@ -5214,28 +5034,16 @@ void ImGui::NewFrame()
     g.ItemFlagsStack.push_back(ImGuiItemFlags_Default_); // Default flags
     g.CurrentItemFlags = g.ItemFlagsStack.back();
     g.GroupStack.resize(0);
-
     // Docking
     DockContextNewFrameUpdateDocking(&g);
-
     // [DEBUG] Update debug features
-#ifndef IMGUI_DISABLE_DEBUG_TOOLS
+    #ifndef IMGUI_DISABLE_DEBUG_TOOLS
     UpdateDebugToolItemPicker();
     UpdateDebugToolItemPathQuery();
     UpdateDebugToolFlashStyleColor();
-    if (g.DebugLocateFrames > 0 && --g.DebugLocateFrames == 0)
-    {
-        g.DebugLocateId = 0;
-        g.DebugBreakInLocateId = false;
-    }
-    if (g.DebugLogAutoDisableFrames > 0 && --g.DebugLogAutoDisableFrames == 0)
-    {
-        DebugLog("(Debug Log: Auto-disabled some ImGuiDebugLogFlags after 2 frames)\n");
-        g.DebugLogFlags &= ~g.DebugLogAutoDisableFlags;
-        g.DebugLogAutoDisableFlags = ImGuiDebugLogFlags_None;
-    }
-#endif
-
+    if (g.DebugLocateFrames > 0 && --g.DebugLocateFrames == 0) { g.DebugLocateId = 0; g.DebugBreakInLocateId = false; }
+    if (g.DebugLogAutoDisableFrames > 0 && --g.DebugLogAutoDisableFrames == 0) { DebugLog("(Debug Log: Auto-disabled some ImGuiDebugLogFlags after 2 frames)\n"); g.DebugLogFlags &= ~g.DebugLogAutoDisableFlags; g.DebugLogAutoDisableFlags = ImGuiDebugLogFlags_None; }
+    #endif
     // Create implicit/fallback window - which we will only render it if the user has added something to it.
     // We don't use "Debug" to avoid colliding with user trying to create a "Debug" window with custom flags.
     // This fallback is particularly important as it prevents ImGui:: calls from crashing.
@@ -5243,20 +5051,15 @@ void ImGui::NewFrame()
     SetNextWindowSize(v2(400, 400), ImGuiCond_FirstUseEver);
     Begin("Debug##Default");
     assert(g.CurrentWindow->IsFallbackWindow == true);
-
     // Store stack sizes
     g.ErrorCountCurrentFrame = 0;
     ErrorRecoveryStoreState(&g.StackSizesInNewFrame);
-
     // [DEBUG] When io.ConfigDebugBeginReturnValue is set, we make Begin()/BeginChild() return false at different level of the window-stack,
     // allowing to validate correct Begin/End behavior in user code.
-#ifndef IMGUI_DISABLE_DEBUG_TOOLS
-    if (g.IO.ConfigDebugBeginReturnValueLoop)
-        g.DebugBeginReturnValueCullDepth = (g.DebugBeginReturnValueCullDepth == -1) ? 0 : ((g.DebugBeginReturnValueCullDepth + ((g.FrameCount % 4) == 0 ? 1 : 0)) % 10);
-    else
-        g.DebugBeginReturnValueCullDepth = -1;
-#endif
-
+    #ifndef IMGUI_DISABLE_DEBUG_TOOLS
+    if (g.IO.ConfigDebugBeginReturnValueLoop) g.DebugBeginReturnValueCullDepth = (g.DebugBeginReturnValueCullDepth == -1) ? 0 : ((g.DebugBeginReturnValueCullDepth + ((g.FrameCount % 4) == 0 ? 1 : 0)) % 10);
+    else g.DebugBeginReturnValueCullDepth = -1;
+    #endif
     CallContextHooks(&g, ImGuiContextHookType_NewFramePost);
 }
 
@@ -10753,7 +10556,6 @@ bool ImGui::Shortcut(ImGuiKeyChord key_chord, ImGuiInputFlags flags, ImGuiID own
 bool ImGui::DebugCheckVersionAndDataLayout(const char* version, size_t sz_io, size_t sz_style, size_t sz_vec2, size_t sz_vec4, size_t sz_vert, size_t sz_idx)
 {
     bool error = false;
-    if (strcmp(version, IMGUI_VERSION) != 0) { error = true; assert(strcmp(version, IMGUI_VERSION) == 0 && "Mismatched version string!"); }
     if (sz_io    != sizeof(ImGuiIO))    { error = true; assert(sz_io == sizeof(ImGuiIO) && "Mismatched struct layout!"); }
     if (sz_style != sizeof(ImGuiStyle)) { error = true; assert(sz_style == sizeof(ImGuiStyle) && "Mismatched struct layout!"); }
     if (sz_vec2  != sizeof(v2))     { error = true; assert(sz_vec2 == sizeof(v2) && "Mismatched struct layout!"); }
@@ -10763,7 +10565,6 @@ bool ImGui::DebugCheckVersionAndDataLayout(const char* version, size_t sz_io, si
     return !error;
 }
 
-// Until 1.89 (August 2022, IMGUI_VERSION_NUM < 18814) it was legal to use SetCursorPos()/SetCursorScreenPos()
 // to extend contents size of our parent container (e.g. window contents size, which is used for auto-resizing
 // windows, table column contents size used for auto-resizing columns, group size).
 // This was causing issues and ambiguities and we needed to retire that.
@@ -11228,28 +11029,18 @@ bool ImGui::BeginErrorTooltip()
     return is_visible;
 }
 
-void ImGui::EndErrorTooltip()
-{
+void ImGui::EndErrorTooltip() {
     End();
 }
-
 //-----------------------------------------------------------------------------
 // [SECTION] ITEM SUBMISSION
 //-----------------------------------------------------------------------------
-// - KeepAliveID()
-// - ItemAdd()
-//-----------------------------------------------------------------------------
-
-// Code not using ItemAdd() may need to call this manually otherwise ActiveId will be cleared. In IMGUI_VERSION_NUM < 18717 this was called by GetID().
-void ImGui::KeepAliveID(ImGuiID id)
-{
-    ImGuiContext& g = *GImGui;
-    if (g.ActiveId == id)
-        g.ActiveIdIsAlive = id;
-    if (g.DeactivatedItemData.ID == id)
-        g.DeactivatedItemData.IsAlive = true;
+// Code not using ItemAdd() may need to call this manually otherwise ActiveId will be cleared
+void ImGui::KeepAliveID(ImGuiID id) {
+    ImGuiContext &g = *GImGui;
+    if (g.ActiveId == id) g.ActiveIdIsAlive = id;
+    if (g.DeactivatedItemData.ID == id) g.DeactivatedItemData.IsAlive = true;
 }
-
 // Declare item bounding box for clipping and interaction.
 // Note that the size can be different than the one provided to ItemSize(). Typically, widgets that spread over available surface
 // declare their minimum size requirement to ItemSize() and provide a larger region to ItemAdd() which is used drawing/interaction.
@@ -21669,12 +21460,7 @@ void ImGui::ShowMetricsWindow(bool* p_open)
     DebugBreakClearData();
 
     // Basic info
-    Text("Dear ImGui %s (%d)", IMGUI_VERSION, IMGUI_VERSION_NUM);
-    if (g.ContextName[0] != 0)
-    {
-        SameLine();
-        Text("(Context Name: \"%s\")", g.ContextName);
-    }
+    if (g.ContextName[0] != 0) Text("(Context Name: \"%s\")", g.ContextName);
     Separator();
 
     // Debugging enums

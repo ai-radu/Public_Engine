@@ -177,12 +177,12 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "imgui.h"
-#ifndef IMGUI_DISABLE
 #include "imgui_internal.h"
-
+#include "core.hpp"
+#include "util.hpp"
+#ifndef IMGUI_DISABLE
 // System includes
 #include <stdint.h>     // intptr_t
-
 // Visual Studio warnings
 #ifdef _MSC_VER
 #pragma warning (disable: 4127)     // condition expression is constant
@@ -193,7 +193,6 @@
 #pragma warning (disable: 26451)    // [Static Analyzer] Arithmetic overflow : Using operator 'xxx' on a 4 byte value and then casting the result to a 8 byte value. Cast the value to the wider type before calling operator 'xxx' to avoid overflow(io.2).
 #pragma warning (disable: 26812)    // [Static Analyzer] The enum type 'xxx' is unscoped. Prefer 'enum class' over 'enum' (Enum.3).
 #endif
-
 // Clang/GCC warnings with -Weverything
 #if defined(__clang__)
 #if __has_warning("-Wunknown-warning-option")

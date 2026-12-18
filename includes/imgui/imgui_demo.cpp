@@ -39,7 +39,6 @@
 // [SECTION] DemoWindowInputs()
 // [SECTION] About Window / ShowAboutWindow()
 // [SECTION] Style Editor / ShowStyleEditor()
-// [SECTION] User Guide / ShowUserGuide()
 // [SECTION] Example App: Main Menu Bar / ShowExampleAppMainMenuBar()
 // [SECTION] Example App: Debug Console / ShowExampleAppConsole()
 // [SECTION] Example App: Image Viewer / ShowExampleAppImageViewer()
@@ -59,8 +58,10 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 #include "imgui.h"
-#ifndef IMGUI_DISABLE
+#include "imgui_internal.h"
+#include "core.hpp"
 #include "util.hpp"
+#ifndef IMGUI_DISABLE
 #if !defined(_MSC_VER) || _MSC_VER >= 1800
 #include <inttypes.h>       // PRId64/PRIu64, not avail in some MinGW headers.
 #endif
@@ -368,9 +369,6 @@ void ImGui::ShowDemoWindow(bool* p_open)
         ImGui::TextLinkOpenURL("https://www.dearimgui.com/faq/");
         ImGui::BulletText("Set 'io.ConfigFlags |= NavEnableKeyboard' for keyboard controls.");
         ImGui::BulletText("Set 'io.ConfigFlags |= NavEnableGamepad' for gamepad controls.");
-
-        ImGui::SeparatorText("USER GUIDE:");
-        ImGui::ShowUserGuide();
     }
 
     if (ImGui::CollapsingHeader("Configuration"))
@@ -8760,52 +8758,6 @@ void ImGui::ShowStyleEditor(ImGuiStyle* ref)
     }
     PopItemWidth();
 }
-
-//-----------------------------------------------------------------------------
-// [SECTION] User Guide / ShowUserGuide()
-//-----------------------------------------------------------------------------
-
-// We omit the ImGui:: prefix in this function, as we don't expect user to be copy and pasting this code.
-void ImGui::ShowUserGuide()
-{
-    ImGuiIO& io = GetIO();
-    BulletText("Double-click on title bar to collapse window.");
-    BulletText(
-        "Click and drag on lower corner or border to resize window.\n"
-        "(double-click to auto fit window to its contents)");
-    BulletText("Ctrl+Click on a slider or drag box to input value as text.");
-    BulletText("Tab/Shift+Tab to cycle through keyboard editable fields.");
-    BulletText("Ctrl+Tab/Ctrl+Shift+Tab to focus windows.");
-    if (io.FontAllowUserScaling)
-        BulletText("Ctrl+Mouse Wheel to zoom window contents.");
-    BulletText("While inputting text:\n");
-    Indent();
-    BulletText("Ctrl+Left/Right to word jump.");
-    BulletText("Ctrl+A or double-click to select all.");
-    BulletText("Ctrl+X/C/V to use clipboard cut/copy/paste.");
-    BulletText("Ctrl+Z to undo, Ctrl+Y/Ctrl+Shift+Z to redo.");
-    BulletText("Escape to revert.");
-    Unindent();
-    BulletText("With Keyboard controls enabled:");
-    Indent();
-    BulletText("Arrow keys or Home/End/PageUp/PageDown to navigate.");
-    BulletText("Space to activate a widget.");
-    BulletText("Return to input text into a widget.");
-    BulletText("Escape to deactivate a widget, close popup,\nexit a child window or the menu layer, clear focus.");
-    BulletText("Alt to jump to the menu layer of a window.");
-    BulletText("Menu or Shift+F10 to open a context menu.");
-    Unindent();
-    BulletText("With Gamepad controls enabled:");
-    Indent();
-    BulletText("D-Pad: Navigate / Tweak / Resize (in Windowing mode).");
-    BulletText("%s Face button: Activate / Open / Toggle. Hold: activate with text input.", io.ConfigNavSwapGamepadButtons ? "East" : "South");
-    BulletText("%s Face button: Cancel / Close / Exit.", io.ConfigNavSwapGamepadButtons ? "South" : "East");
-    BulletText("West Face button: Toggle Menu. Hold for Windowing mode (Focus/Move/Resize windows).");
-    BulletText("North Face button: Open Context Menu.");
-    BulletText("L1/R1: Tweak Slower/Faster, Focus Previous/Next (in Windowing Mode).");
-    Unindent();
-}
-
 //-----------------------------------------------------------------------------
 // [SECTION] Example App: Main Menu Bar / ShowExampleAppMainMenuBar()
 //-----------------------------------------------------------------------------
@@ -11269,13 +11221,9 @@ void ShowExampleAppAssetsBrowser(bool* p_open)
 
 // End of Demo code
 #else
-
 void ImGui::ShowAboutWindow(bool*) {}
 void ImGui::ShowDemoWindow(bool*) {}
-void ImGui::ShowUserGuide() {}
 void ImGui::ShowStyleEditor(ImGuiStyle*) {}
 bool ImGui::ShowStyleSelector(const char*) { return false; }
-
 #endif // #ifndef IMGUI_DISABLE_DEMO_WINDOWS
-
 #endif // #ifndef IMGUI_DISABLE

@@ -1,0 +1,11 @@
+{
+"rules": [
+{
+"primary-output": "CMakeFiles/public_engine.dir/src/editor.cpp.o",
+"requires": [
+]
+}
+],
+"version": 0,
+"revision": 0
+}

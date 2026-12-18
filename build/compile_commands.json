@@ -1,56 +1,68 @@
 [
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_demo.cpp\"",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_demo.cpp\"",
   "file": "/home/ai/Public Engine/includes/imgui/imgui_demo.cpp",
   "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_demo.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_draw.cpp\"",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_draw.cpp\"",
   "file": "/home/ai/Public Engine/includes/imgui/imgui_draw.cpp",
   "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_draw.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_tables.cpp\"",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_tables.cpp\"",
   "file": "/home/ai/Public Engine/includes/imgui/imgui_tables.cpp",
   "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_tables.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp\"",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp\"",
   "file": "/home/ai/Public Engine/includes/imgui/imgui_widgets.cpp",
   "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui_widgets.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui.cpp\"",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o -c \"/home/ai/Public Engine/includes/imgui/imgui.cpp\"",
   "file": "/home/ai/Public Engine/includes/imgui/imgui.cpp",
   "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui/imgui.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/main.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/main.cpp.o -c \"/home/ai/Public Engine/src/main.cpp\"",
-  "file": "/home/ai/Public Engine/src/main.cpp",
-  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/main.cpp.o"
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/main.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/main.cpp.o -c \"/home/ai/Public Engine/main.cpp\"",
+  "file": "/home/ai/Public Engine/main.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/main.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/editor.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/editor.cpp.o -c \"/home/ai/Public Engine/src/core/editor.cpp\"",
-  "file": "/home/ai/Public Engine/src/core/editor.cpp",
-  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/editor.cpp.o"
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/editor.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/editor.cpp.o -c \"/home/ai/Public Engine/src/editor.cpp\"",
+  "file": "/home/ai/Public Engine/src/editor.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/editor.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/glfw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/glfw.cpp.o -c \"/home/ai/Public Engine/src/core/glfw.cpp\"",
-  "file": "/home/ai/Public Engine/src/core/glfw.cpp",
-  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/glfw.cpp.o"
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/glfw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/glfw.cpp.o -c \"/home/ai/Public Engine/src/glfw.cpp\"",
+  "file": "/home/ai/Public Engine/src/glfw.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/glfw.cpp.o"
 },
 {
   "directory": "/home/ai/Public Engine/build",
-  "command": "/usr/bin/c++ -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O3 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o -c \"/home/ai/Public Engine/src/core/vulkan.cpp\"",
-  "file": "/home/ai/Public Engine/src/core/vulkan.cpp",
-  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/core/vulkan.cpp.o"
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/src/vulkan.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/src/vulkan.cpp.o -c \"/home/ai/Public Engine/src/vulkan.cpp\"",
+  "file": "/home/ai/Public Engine/src/vulkan.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/src/vulkan.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui_impl_glfw.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui_impl_glfw.cpp.o -c \"/home/ai/Public Engine/includes/imgui_impl_glfw.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui_impl_glfw.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui_impl_glfw.cpp.o"
+},
+{
+  "directory": "/home/ai/Public Engine/build",
+  "command": "/usr/bin/c++ -DKTX_FEATURE_KTX1 -DKTX_FEATURE_KTX2 -DKTX_FEATURE_WRITE -DSLANG_DYNAMIC -I\"/home/ai/Public Engine/src\" -I\"/home/ai/Public Engine/src/core\" -I\"/home/ai/Public Engine/includes\" -I\"/home/ai/Public Engine/includes/imgui\" -I\"/home/ai/Public Engine/includes/imgui/backends\" -std=c++26 -O0 -g3 -fmodules-ts -fmodule-mapper=CMakeFiles/public_engine.dir/includes/imgui_impl_vulkan.cpp.o.modmap -MD -fdeps-format=p1689r5 -x c++ -o CMakeFiles/public_engine.dir/includes/imgui_impl_vulkan.cpp.o -c \"/home/ai/Public Engine/includes/imgui_impl_vulkan.cpp\"",
+  "file": "/home/ai/Public Engine/includes/imgui_impl_vulkan.cpp",
+  "output": "/home/ai/Public Engine/build/CMakeFiles/public_engine.dir/includes/imgui_impl_vulkan.cpp.o"
 }
 ]
